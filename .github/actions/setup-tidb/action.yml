@@ -5,7 +5,7 @@ description: >-
 
 inputs:
   tidb-version:
-    description: TiDB version to start, for example `v8.5.8`.
+    description: TiDB version to start, for example `v8.5.8` or `nightly`.
     required: true
   tiflash:
     description: Number of TiFlash instances (0 to disable TiFlash).
@@ -25,7 +25,10 @@ runs:
   steps:
     # Cache only the downloaded components; mirror metadata is fetched fresh
     # by the TiUP installer and playground data directories are not reused.
+    # Not for nightly: its builds keep the same version name, and TiUP keeps
+    # using an installed build instead of downloading the new one.
     - name: Cache TiUP components
+      if: inputs.tidb-version != 'nightly'
       uses: actions/cache@v6
       with:
         path: ~/.tiup/components
