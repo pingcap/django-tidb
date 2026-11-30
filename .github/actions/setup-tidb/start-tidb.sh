@@ -166,9 +166,10 @@ set_global() {
   echo "Set $1 = $2."
 }
 
-# Enforce CHECK constraints (TiDB >= 7.2 only; older versions do not have
-# this variable and do not support CHECK constraints at all).
-enable_check_constraints() {
+# Adjust global system variables for the Django test suite.
+configure_tidb() {
+  # Enforce CHECK constraints (TiDB >= 7.2 only; older versions do not have
+  # this variable and do not support CHECK constraints at all).
   if tidb_version_at_least 7 2; then
     set_global tidb_enable_check_constraint ON
   fi
@@ -177,7 +178,7 @@ enable_check_constraints() {
 for ((attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)); do
   echo "Starting TiDB $TIDB_VERSION (tiflash=$TIFLASH_COUNT), attempt $attempt/$MAX_ATTEMPTS..."
   if start_once; then
-    enable_check_constraints
+    configure_tidb
     exit 0
   fi
   echo "Playground log:"
