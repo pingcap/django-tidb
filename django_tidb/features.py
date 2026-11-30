@@ -350,10 +350,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         return False
 
     @cached_property
-    def has_select_for_update_nowait(self):
-        return False
-
-    @cached_property
     def has_select_for_update_of(self):
         # FOR UPDATE OF accepts table aliases since TiDB v8.5.6.
         # https://github.com/pingcap/tidb/issues/63035
