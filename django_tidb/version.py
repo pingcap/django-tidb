@@ -12,26 +12,19 @@
 # limitations under the License.
 
 
-# TiDBVersion deal with tidb's version string.
-# Our tidb version string is got from ```select version();```
-# it look like this:
-#    5.7.25-TiDB-v5.1.0-64-gfb0eaf7b4
-# or 5.7.25-TiDB-v5.2.0-alpha-385-g0f0b06ab5
-# or 8.0.11-TiDB-CLOUD.202603.9
-class TiDBVersion:
-    _version = (0, 0, 0)
+def parse_tidb_version(server_info):
+    """
+    Return the TiDB version in `server_info` (the result of SELECT VERSION())
+    as a tuple of integers, or None if it isn't a TiDB version string.
 
-    def match(self, version):
-        version_list = version.split("-")
-        if len(version_list) < 3:
-            return False
+    For example:
 
-        tidb_version_list = (
-            version_list[2].removeprefix("CLOUD.").lstrip("v").split(".")
-        )
-        self._version = tuple(int(x) for x in tidb_version_list)
-        return True
-
-    @property
-    def version(self):
-        return self._version
+    - "8.0.11-TiDB-v8.5.8" -> (8, 5, 8)
+    - "5.7.25-TiDB-v5.2.0-alpha-385-g0f0b06ab5" -> (5, 2, 0)
+    - "8.0.11-TiDB-CLOUD.202603.9" -> (202603, 9)
+    """
+    parts = server_info.split("-")
+    if len(parts) < 3:
+        return None
+    version = parts[2].removeprefix("CLOUD.").lstrip("v")
+    return tuple(int(x) for x in version.split("."))
