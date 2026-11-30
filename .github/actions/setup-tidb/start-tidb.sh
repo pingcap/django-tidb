@@ -173,6 +173,16 @@ configure_tidb() {
   if tidb_version_at_least 7 2; then
     set_global tidb_enable_check_constraint ON
   fi
+
+  # Django recreates the test databases for every test app run, issuing many
+  # ADD INDEX / ADD FOREIGN KEY statements on empty tables. The ingest-based
+  # fast reorg path costs ~2s per index there, so use the transactional
+  # backfill instead. Distributed execution requires fast reorg, so it must
+  # be turned off first.
+  if tidb_version_at_least 7 1; then
+    set_global tidb_enable_dist_task OFF
+  fi
+  set_global tidb_ddl_enable_fast_reorg OFF
 }
 
 for ((attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)); do
