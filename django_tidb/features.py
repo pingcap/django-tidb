@@ -33,7 +33,12 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         "virtual": "utf8mb4_general_ci",
     }
 
-    minimum_database_version = (5,)
+    # CI tests the TiDB releases supported under the TiDB release support
+    # policy (https://www.pingcap.com/tidb-release-support-policy/), and
+    # django-tidb supports the ones that pass. v6.5 is the oldest one. This is
+    # raised some time after the oldest one reaches EOL, not right at EOL.
+    minimum_database_version = (6, 5)
+
     # The oldest TiDB X kernel (TiDB Cloud Essential, Premium) whose features
     # match the self-managed version checks in this class, e.g. table aliases
     # in FOR UPDATE OF (https://github.com/pingcap/tidb/issues/63035).
