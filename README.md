@@ -248,16 +248,16 @@ Test.objects.alias(distance=CosineDistance('embedding', [3, 1, 2])).filter(dista
 
 ## Test
 
-create your virtualenv with:
+Create your virtualenv with:
 
 ```bash
 $ python -m venv .venv
 $ source .venv/bin/activate
 ```
 
-you can use the command `deactivate` to exit from the virtual environment.
+You can use the command `deactivate` to exit from the virtual environment.
 
-run all integration tests.
+Run all integration tests:
 
 ```bash
 $ DJANGO_VERSION=6.0 python run_testing_worker.py
