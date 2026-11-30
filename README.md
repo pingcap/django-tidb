@@ -242,6 +242,12 @@ Test.objects.alias(distance=CosineDistance('embedding', [3, 1, 2])).filter(dista
 - TiDB 6.2 and newer. TiDB before v6.2.0 does not support `SAVEPOINT`, which
   Django 4.2 and newer rely on. CI tests the
   [LTS releases](https://www.pingcap.com/tidb-release-support-policy/) from v6.5.
+- TiDB Cloud:
+  - Starter and Dedicated report TiDB versions such as `v8.5.8`, the same as
+    self-managed TiDB.
+  - Essential and Premium run the TiDB X kernel, which reports calendar-based
+    versions such as `CLOUD.202603.22`. TiDB X `CLOUD.202603.1` and newer is
+    supported. django-tidb warns when it connects to an older TiDB X kernel.
 - Django 6.0. For other Django versions, use the matching django-tidb release
   (see [Installing django-tidb](#installing-django-tidb)).
 - Python 3.12 and newer, as required by Django 6.0.
