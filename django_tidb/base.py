@@ -26,7 +26,7 @@ from django.db.backends.mysql.base import (
 from .features import DatabaseFeatures
 from .operations import DatabaseOperations
 from .schema import DatabaseSchemaEditor
-from .version import TiDBVersion
+from .version import parse_tidb_version
 
 
 class DatabaseWrapper(MysqlDatabaseWrapper):
@@ -59,14 +59,10 @@ class DatabaseWrapper(MysqlDatabaseWrapper):
 
     @cached_property
     def tidb_version(self):
-        # Parse into a new object for each connection. A module-level object
-        # would be shared by all connections and threads, so one connection
-        # could read the version of another between match() and .version.
-        version = TiDBVersion()
-        match = version.match(self.mysql_server_info)
-        if not match:
+        version = parse_tidb_version(self.mysql_server_info)
+        if version is None:
             raise Exception(
                 "Unable to determine Tidb version from version string %r"
                 % self.mysql_server_info
             )
-        return version.version
+        return version
