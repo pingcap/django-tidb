@@ -312,14 +312,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     )
 
     @cached_property
-    def has_zoneinfo_database(self):
-        return self.connection.tidb_server_data["has_zoneinfo_database"]
-
-    @cached_property
-    def is_sql_auto_is_null_enabled(self):
-        return self.connection.tidb_server_data["sql_auto_is_null"]
-
-    @cached_property
     def supports_over_clause(self):
         return True
 
@@ -364,10 +356,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     @cached_property
     def supported_explain_formats(self):
         return {"TRADITIONAL", "ROW", "BRIEF", "DOT", "TIDB_JSON"}
-
-    @cached_property
-    def ignores_table_name_case(self):
-        return self.connection.tidb_server_data["lower_case_table_names"]
 
     @cached_property
     def supports_default_in_lead_lag(self):

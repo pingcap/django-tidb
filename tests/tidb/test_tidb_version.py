@@ -50,7 +50,7 @@ class DatabaseWrapperVersionTests(TestCase):
     def make_wrapper(self, version_string):
         wrapper = DatabaseWrapper(connection.settings_dict.copy())
         # Skip the query to the server.
-        wrapper.__dict__["tidb_server_info"] = version_string
+        wrapper.__dict__["mysql_server_info"] = version_string
         return wrapper
 
     def test_version_is_not_shared_between_connections(self):
@@ -62,7 +62,7 @@ class DatabaseWrapperVersionTests(TestCase):
         # between match() and reading .version, as another thread could.
         def match_and_interleave(version, version_string):
             result = original_match(version, version_string)
-            if version_string == first.tidb_server_info:
+            if version_string == first.mysql_server_info:
                 self.assertEqual(second.tidb_version, (6, 5, 9))
             return result
 
