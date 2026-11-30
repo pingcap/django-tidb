@@ -284,8 +284,10 @@ $ pkill -f "tiup playground"
 Run all integration tests:
 
 ```bash
-$ DJANGO_VERSION=6.0 python run_testing_worker.py
+$ DJANGO_VERSION=6.0.10 python run_testing_worker.py
 ```
+
+`DJANGO_VERSION` is a tag or branch of [django/django](https://github.com/django/django), which is cloned into `django_tests_dir`. Use the latest patch release of the Django series: `6.0` would check out 6.0.0.
 
 ## Migrate from previous versions
 
