@@ -350,10 +350,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         return False
 
     @cached_property
-    def has_select_for_update_nowait(self):
-        return False
-
-    @cached_property
     def has_select_for_update_of(self):
         return False
 
