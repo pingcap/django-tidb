@@ -20,17 +20,11 @@ from django.utils.functional import cached_property
 
 
 class DatabaseFeatures(MysqlDatabaseFeatures):
-    has_select_for_update = True
-    has_native_uuid_field = False
-    atomic_transactions = False
     supports_atomic_references_rename = False
     can_clone_databases = False
-    can_rollback_ddl = False
     # Unsupported add column and foreign key in single statement
     # https://github.com/pingcap/tidb/issues/45474
     can_create_inline_fk = False
-    order_by_nulls_first = True
-    supports_any_value = True
     create_test_procedure_without_params_sql = None
     create_test_procedure_with_int_param_sql = None
     test_collations = {
@@ -304,22 +298,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         return False
 
     @cached_property
-    def can_return_columns_from_insert(self):
-        return False
-
-    can_return_rows_from_bulk_insert = property(
-        operator.attrgetter("can_return_columns_from_insert")
-    )
-
-    @cached_property
-    def supports_over_clause(self):
-        return True
-
-    supports_frame_range_fixed_distance = property(
-        operator.attrgetter("supports_over_clause")
-    )
-
-    @cached_property
     def supports_column_check_constraints(self):
         return True
 
@@ -356,10 +334,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     @cached_property
     def supported_explain_formats(self):
         return {"TRADITIONAL", "ROW", "BRIEF", "DOT", "TIDB_JSON"}
-
-    @cached_property
-    def supports_default_in_lead_lag(self):
-        return True
 
     @cached_property
     def supports_json_field(self):
