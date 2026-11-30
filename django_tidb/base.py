@@ -23,7 +23,6 @@ from django.utils.functional import cached_property
 
 # Some of these import MySQLdb, so import them after checking if it's installed.
 from .features import DatabaseFeatures
-from .introspection import DatabaseIntrospection
 from .operations import DatabaseOperations
 from .schema import DatabaseSchemaEditor
 from .version import TiDBVersion
@@ -38,7 +37,6 @@ class DatabaseWrapper(MysqlDatabaseWrapper):
     SchemaEditorClass = DatabaseSchemaEditor
     # Classes instantiated in __init__().
     features_class = DatabaseFeatures
-    introspection_class = DatabaseIntrospection
     ops_class = DatabaseOperations
 
     def get_database_version(self):
