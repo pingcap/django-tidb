@@ -148,16 +148,29 @@ start_once() {
   return 1
 }
 
-# Enforce CHECK constraints (TiDB >= 7.2 only; older versions do not have
-# this variable and do not support CHECK constraints at all).
-enable_check_constraints() {
+# Usage: if tidb_version_at_least 7 2; then ...; fi
+# Returns true (exit status 0) if TIDB_VERSION (e.g. v8.5.8) is <major>.<minor>
+# or newer, and false otherwise.
+tidb_version_at_least() {
   local version="${TIDB_VERSION#v}"
   local major="${version%%.*}" rest="${version#*.}"
   local minor="${rest%%.*}"
-  if ((major > 7 || (major == 7 && minor >= 2))); then
-    mysql --host 127.0.0.1 --port 4000 --user root \
-      --execute "SET GLOBAL tidb_enable_check_constraint = ON"
-    echo "Enabled tidb_enable_check_constraint."
+  ((major > $1 || (major == $1 && minor >= $2)))
+}
+
+# Usage: set_global <name> <value>
+# Runs `SET GLOBAL <name> = <value>` on the local TiDB.
+set_global() {
+  mysql --host 127.0.0.1 --port 4000 --user root \
+    --execute "SET GLOBAL $1 = $2"
+  echo "Set $1 = $2."
+}
+
+# Enforce CHECK constraints (TiDB >= 7.2 only; older versions do not have
+# this variable and do not support CHECK constraints at all).
+enable_check_constraints() {
+  if tidb_version_at_least 7 2; then
+    set_global tidb_enable_check_constraint ON
   fi
 }
 
