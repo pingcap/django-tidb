@@ -164,8 +164,11 @@ print_playground_log() {
 
 # Usage: if tidb_version_at_least 7 2; then ...; fi
 # Returns true (exit status 0) if TIDB_VERSION (e.g. v8.5.8) is <major>.<minor>
-# or newer, and false otherwise.
+# or newer, and false otherwise. TIDB_VERSION=nightly counts as the newest.
 tidb_version_at_least() {
+  if [[ "$TIDB_VERSION" == nightly ]]; then
+    return 0
+  fi
   local version="${TIDB_VERSION#v}"
   local major="${version%%.*}" rest="${version#*.}"
   local minor="${rest%%.*}"
@@ -199,10 +202,25 @@ configure_tidb() {
   set_global tidb_ddl_enable_fast_reorg OFF
 }
 
+# Prints the output of tidb_version() of the local TiDB, and adds it to the
+# job summary on GitHub Actions. It shows which commit a moving version such
+# as nightly was built from.
+print_tidb_version() {
+  local version
+  version="$(mysql --host 127.0.0.1 --port 4000 --user root \
+    --skip-column-names --raw --execute "SELECT tidb_version()")"
+  echo "$version"
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    printf '### TiDB %s\n\n```\n%s\n```\n' "$TIDB_VERSION" "$version" \
+      >> "$GITHUB_STEP_SUMMARY"
+  fi
+}
+
 for ((attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)); do
   echo "Starting TiDB $TIDB_VERSION (tiflash=$TIFLASH_COUNT), attempt $attempt/$MAX_ATTEMPTS..."
   if start_once; then
     configure_tidb
+    print_tidb_version
     exit 0
   fi
   echo "Playground log:"
