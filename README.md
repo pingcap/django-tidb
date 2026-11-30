@@ -289,6 +289,12 @@ $ DJANGO_VERSION=6.0.10 python run_testing_worker.py
 
 `DJANGO_VERSION` is a tag or branch of [django/django](https://github.com/django/django), which is cloned into `django_tests_dir`. Use the latest patch release of the Django series: `6.0` would check out 6.0.0.
 
+`run_testing_worker.py` runs every test app listed in `django_test_apps.txt`, one at a time. To run only some of them, call `django_test_suite.sh` with `DJANGO_TEST_APPS`:
+
+```bash
+$ DJANGO_TEST_APPS="basic delete" DJANGO_VERSION=6.0.10 bash django_test_suite.sh
+```
+
 ## Migrate from previous versions
 
 Releases on PyPI before 3.0.0 are published from repository https://github.com/blacktear23/django_tidb. This repository is a new implementation and released under versions from 3.0.0. No backwards compatibility is ensured. The most significant points are:
