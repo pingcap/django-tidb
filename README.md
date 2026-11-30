@@ -257,6 +257,30 @@ $ source .venv/bin/activate
 
 You can use the command `deactivate` to exit from the virtual environment.
 
+### Start TiDB
+
+The tests connect to TiDB at `127.0.0.1:4000` as `root` without a password (see `tidb_settings.py`; set `TIDB_HOST`, `TIDB_PORT`, `TIDB_USER` and `TIDB_PASSWORD` to use another server). Start a local cluster with the same script that CI uses:
+
+```bash
+$ .github/actions/setup-tidb/start-tidb.sh v8.5.8
+```
+
+The script starts PD, TiKV and TiDB with [`tiup playground`](https://docs.pingcap.com/tidb/stable/tiup-playground/) in the background and applies the TiDB settings the test suite needs. It installs TiUP first if `tiup` is not on your `PATH`, and it needs the `mysql` command-line client. The playground log is written to `/tmp/tiup-playground.log`.
+
+The vector tests also need TiFlash. Pass the number of TiFlash nodes as the second argument:
+
+```bash
+$ .github/actions/setup-tidb/start-tidb.sh v8.5.8 1
+```
+
+To stop the cluster:
+
+```bash
+$ pkill -f "tiup playground"
+```
+
+### Run the tests
+
 Run all integration tests:
 
 ```bash
