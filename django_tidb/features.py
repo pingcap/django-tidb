@@ -34,6 +34,11 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     }
 
     minimum_database_version = (5,)
+    # The oldest TiDB X kernel (TiDB Cloud Essential, Premium) whose features
+    # match the self-managed version checks in this class, e.g. table aliases
+    # in FOR UPDATE OF (https://github.com/pingcap/tidb/issues/63035).
+    # TiDB X versions are calendar-based: CLOUD.202603.1 -> (202603, 1).
+    minimum_tidb_x_version = (202603, 1)
 
     @cached_property
     def supports_foreign_keys(self):
