@@ -90,7 +90,4 @@ class BigAutoRandomField(BigAutoField):
                     "BigAutoRandomField '%s' must be an integer, not %r."
                     % (name, value)
                 )
-        if connection.tidb_version < (6, 3):
-            # TiDB < 6.3 doesn't support define AUTO_RANDOM with range
-            return "bigint AUTO_RANDOM(%d)" % self.shard_bits
         return "bigint AUTO_RANDOM(%d, %d)" % (self.shard_bits, self.range)
