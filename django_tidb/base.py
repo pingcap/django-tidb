@@ -26,7 +26,7 @@ from django.db.backends.mysql.base import (
 from .features import DatabaseFeatures
 from .operations import DatabaseOperations
 from .schema import DatabaseSchemaEditor
-from .version import parse_tidb_version
+from .version import is_tidb_x_version, parse_tidb_version
 
 
 class DatabaseWrapper(MysqlDatabaseWrapper):
@@ -66,3 +66,11 @@ class DatabaseWrapper(MysqlDatabaseWrapper):
                 % self.mysql_server_info
             )
         return version
+
+    @cached_property
+    def is_tidb_x(self):
+        """
+        Whether the server runs the TiDB X kernel (TiDB Cloud Essential and
+        Premium). Its tidb_version is calendar-based, e.g. (202603, 22).
+        """
+        return is_tidb_x_version(self.mysql_server_info)
