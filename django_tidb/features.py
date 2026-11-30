@@ -355,7 +355,9 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
 
     @cached_property
     def has_select_for_update_of(self):
-        return False
+        # FOR UPDATE OF accepts table aliases since TiDB v8.5.6.
+        # https://github.com/pingcap/tidb/issues/63035
+        return self.connection.tidb_version >= (8, 5, 6)
 
     @cached_property
     def supports_explain_analyze(self):
