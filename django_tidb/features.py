@@ -37,34 +37,24 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
 
     @cached_property
     def supports_foreign_keys(self):
-        if self.connection.tidb_version >= (6, 6, 0):
-            return True
-        return False
+        return self.connection.tidb_version >= (6, 6)
 
     @cached_property
     def indexes_foreign_keys(self):
-        if self.connection.tidb_version >= (6, 6, 0):
-            return True
-        return False
+        return self.connection.tidb_version >= (6, 6)
 
     @cached_property
     def supports_transactions(self):
         # https://code.djangoproject.com/ticket/28263
-        if self.connection.tidb_version >= (6, 2, 0):
-            return True
-        return False
+        return self.connection.tidb_version >= (6, 2)
 
     @cached_property
     def uses_savepoints(self):
-        if self.connection.tidb_version >= (6, 2, 0):
-            return True
-        return False
+        return self.connection.tidb_version >= (6, 2)
 
     @cached_property
     def can_release_savepoints(self):
-        if self.connection.tidb_version >= (6, 2, 0):
-            return True
-        return False
+        return self.connection.tidb_version >= (6, 2)
 
     @cached_property
     def django_test_skips(self):
@@ -293,9 +283,7 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
 
     @cached_property
     def can_introspect_foreign_keys(self):
-        if self.connection.tidb_version >= (6, 6, 0):
-            return True
-        return False
+        return self.connection.tidb_version >= (6, 6)
 
     @cached_property
     def supports_column_check_constraints(self):
@@ -337,10 +325,7 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
 
     @cached_property
     def supports_json_field(self):
-        return self.connection.tidb_version >= (
-            6,
-            3,
-        )
+        return self.connection.tidb_version >= (6, 3)
 
     @cached_property
     def can_introspect_json_field(self):
@@ -352,7 +337,4 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
 
     @cached_property
     def supports_expression_indexes(self):
-        return self.connection.tidb_version >= (
-            5,
-            1,
-        )
+        return self.connection.tidb_version >= (5, 1)
