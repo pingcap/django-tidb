@@ -148,6 +148,20 @@ start_once() {
   return 1
 }
 
+# Usage: print_playground_log
+# Prints LOG_FILE with TiUP's download progress cleaned up. Without a
+# terminal, TiUP writes each progress update right after the previous one
+# with no line break, so one download fills a single very long line. Keep
+# only the last update of each download on its own line, and drop the
+# terminal title escape sequences (ESC ] 0 ; ... BEL).
+print_playground_log() {
+  perl -pe '
+    BEGIN { $p = qr{download \S+ [\d.]+ (?:[KMGT]i)?B / [\d.]+ (?:[KMGT]i)?B} }
+    s/\e\][^\a]*\a//g;
+    s/(?:$p)*($p)\n?/$1\n/g;
+  ' "$LOG_FILE"
+}
+
 # Usage: if tidb_version_at_least 7 2; then ...; fi
 # Returns true (exit status 0) if TIDB_VERSION (e.g. v8.5.8) is <major>.<minor>
 # or newer, and false otherwise.
@@ -192,7 +206,7 @@ for ((attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)); do
     exit 0
   fi
   echo "Playground log:"
-  cat "$LOG_FILE"
+  print_playground_log
   if ((attempt < MAX_ATTEMPTS)); then
     if ((MANAGED_TIUP)); then
       reset_trusted_root
