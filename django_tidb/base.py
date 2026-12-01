@@ -16,6 +16,7 @@ TiDB database backend for Django.
 Requires mysqlclient: https://pypi.org/project/mysqlclient/
 """
 
+import warnings
 from functools import cached_property
 
 from django.db.backends.mysql.base import (
@@ -26,7 +27,7 @@ from django.db.backends.mysql.base import (
 from .features import DatabaseFeatures
 from .operations import DatabaseOperations
 from .schema import DatabaseSchemaEditor
-from .version import parse_tidb_version
+from .version import is_tidb_x_version, parse_tidb_version
 
 
 class DatabaseWrapper(MysqlDatabaseWrapper):
@@ -42,6 +43,18 @@ class DatabaseWrapper(MysqlDatabaseWrapper):
 
     def get_database_version(self):
         return self.tidb_version
+
+    def check_database_version_supported(self):
+        super().check_database_version_supported()
+        minimum = self.features.minimum_tidb_x_version
+        if self.is_tidb_x and self.tidb_version < minimum:
+            warnings.warn(
+                "TiDB X CLOUD.%s is older than CLOUD.%s, the oldest TiDB X "
+                "version django-tidb supports. Some features, such as "
+                "select_for_update(of=...), may not work."
+                % (".".join(map(str, self.tidb_version)), ".".join(map(str, minimum))),
+                RuntimeWarning,
+            )
 
     @cached_property
     def data_type_check_constraints(self):
@@ -66,3 +79,11 @@ class DatabaseWrapper(MysqlDatabaseWrapper):
                 % self.mysql_server_info
             )
         return version
+
+    @cached_property
+    def is_tidb_x(self):
+        """
+        Whether the server runs the TiDB X kernel (TiDB Cloud Essential and
+        Premium). Its tidb_version is calendar-based, e.g. (202603, 22).
+        """
+        return is_tidb_x_version(self.mysql_server_info)

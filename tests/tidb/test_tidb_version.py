@@ -1,9 +1,10 @@
+import warnings
 from unittest import TestCase
 
 from django.db import connection
 
 from django_tidb.base import DatabaseWrapper
-from django_tidb.version import parse_tidb_version
+from django_tidb.version import is_tidb_x_version, parse_tidb_version
 
 
 class ParseTiDBVersionTests(TestCase):
@@ -40,6 +41,28 @@ class ParseTiDBVersionTests(TestCase):
                 self.assertIsNone(parse_tidb_version(version_string))
 
 
+class IsTiDBXVersionTests(TestCase):
+    # SELECT VERSION() on each TiDB Cloud plan and on self-managed TiDB.
+    def test_tidb_x(self):
+        for version_string in (
+            "8.0.11-TiDB-CLOUD.202603.22",  # TiDB Cloud Essential
+            "8.0.11-TiDB-CLOUD.202603.26",  # TiDB Cloud Premium
+        ):
+            with self.subTest(version_string=version_string):
+                self.assertIs(is_tidb_x_version(version_string), True)
+
+    def test_not_tidb_x(self):
+        for version_string in (
+            "8.0.11-TiDB-v8.5.3-serverless",  # TiDB Cloud Starter
+            "8.0.11-TiDB-v8.5.8",  # TiDB Cloud Dedicated, self-managed TiDB
+            "5.7.25-TiDB-v6.5.12",
+            "",
+            "8.0.11",
+        ):
+            with self.subTest(version_string=version_string):
+                self.assertIs(is_tidb_x_version(version_string), False)
+
+
 class DatabaseWrapperVersionTests(TestCase):
     def make_wrapper(self, version_string):
         wrapper = DatabaseWrapper(connection.settings_dict.copy())
@@ -59,3 +82,28 @@ class DatabaseWrapperVersionTests(TestCase):
 
         with self.assertRaisesRegex(Exception, "Unable to determine Tidb version"):
             wrapper.tidb_version
+
+    def test_is_tidb_x(self):
+        self.assertIs(self.make_wrapper("8.0.11-TiDB-CLOUD.202603.22").is_tidb_x, True)
+        self.assertIs(self.make_wrapper("8.0.11-TiDB-v8.5.8").is_tidb_x, False)
+
+    def test_old_tidb_x_warns(self):
+        wrapper = self.make_wrapper("8.0.11-TiDB-CLOUD.202510.3")
+
+        with self.assertWarnsRegex(
+            RuntimeWarning, r"TiDB X CLOUD\.202510\.3 is older than CLOUD\.202603\.1"
+        ):
+            wrapper.check_database_version_supported()
+
+    def test_supported_versions_dont_warn(self):
+        for version_string in (
+            "8.0.11-TiDB-CLOUD.202603.1",
+            "8.0.11-TiDB-CLOUD.202603.22",
+            "8.0.11-TiDB-v8.5.3-serverless",
+            "8.0.11-TiDB-v8.5.8",
+        ):
+            with self.subTest(version_string=version_string):
+                wrapper = self.make_wrapper(version_string)
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error")
+                    wrapper.check_database_version_supported()
