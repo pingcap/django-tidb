@@ -374,3 +374,32 @@ class TiDBAutoRandomMigrateTests(TransactionTestCase):
                 )
             ],
         )
+
+    @isolate_apps("tidb")
+    def test_create_table_explicit_auto_random_field_with_non_integer_values(self):
+        # Field.db_type() puts the values into the DDL as they are, so only
+        # integers are valid; int() would accept 5.5, True, or "5".
+        tests = [
+            (
+                "shard_bits",
+                "BigAutoRandomField 'shard_bits' attribute must be an integer between 1 and 15.",
+            ),
+            (
+                "range",
+                "BigAutoRandomField 'range' attribute must be an integer between 32 and 64.",
+            ),
+        ]
+        for i, (attr, message) in enumerate(tests):
+            for j, value in enumerate([5.5, 40.5, True, "5", "40"]):
+                with self.subTest(attr=attr, value=value):
+                    model = type(
+                        "AutoRandomNonIntegerNode%d_%d" % (i, j),
+                        (models.Model,),
+                        {
+                            "id": BigAutoRandomField(primary_key=True, **{attr: value}),
+                            "Meta": type("Meta", (), {"app_label": "tidb"}),
+                            "__module__": __name__,
+                        },
+                    )
+                    id = model._meta.get_field("id")
+                    self.assertEqual(id.check(), [checks.Error(message, obj=id)])

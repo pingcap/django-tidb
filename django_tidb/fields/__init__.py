@@ -29,48 +29,46 @@ class BigAutoRandomField(BigAutoField):
         ]
 
     def _check_shard_bits(self):
-        try:
-            shard_bits = int(self.shard_bits)
-            if shard_bits < 1 or shard_bits > 15:
-                raise ValueError()
-        except TypeError:
+        if self.shard_bits is None:
             return [
                 checks.Error(
                     "BigAutoRandomField must define a 'shard_bits' attribute.",
                     obj=self,
                 )
             ]
-        except ValueError:
+        if (
+            not isinstance(self.shard_bits, int)
+            or isinstance(self.shard_bits, bool)
+            or not 1 <= self.shard_bits <= 15
+        ):
             return [
                 checks.Error(
                     "BigAutoRandomField 'shard_bits' attribute must be an integer between 1 and 15.",
                     obj=self,
                 )
             ]
-        else:
-            return []
+        return []
 
     def _check_range(self):
-        try:
-            range = int(self.range)
-            if range < 32 or range > 64:
-                raise ValueError()
-        except TypeError:
+        if self.range is None:
             return [
                 checks.Error(
                     "BigAutoRandomField must define a 'range' attribute.",
                     obj=self,
                 )
             ]
-        except ValueError:
+        if (
+            not isinstance(self.range, int)
+            or isinstance(self.range, bool)
+            or not 32 <= self.range <= 64
+        ):
             return [
                 checks.Error(
                     "BigAutoRandomField 'range' attribute must be an integer between 32 and 64.",
                     obj=self,
                 )
             ]
-        else:
-            return []
+        return []
 
     def deconstruct(self):
         name, path, args, kwargs = super().deconstruct()
