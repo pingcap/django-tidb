@@ -54,8 +54,12 @@ jobs:
           - 'v7.5.8'
           - 'v7.1.6'
           - 'v6.5.12'
+        # Split the test apps across parallel jobs (see run_testing_worker.py).
+        shard:
+          - '1/2'
+          - '2/2'
 
-    name: py${{ matrix.python-version }}_tidb${{ matrix.tidb-version }}_django${{ matrix.django-version }}
+    name: py${{ matrix.python-version }}_tidb${{ matrix.tidb-version }}_django${{ matrix.django-version }}_shard${{ matrix.shard }}
     runs-on: ubuntu-latest
 
     steps:
@@ -83,6 +87,7 @@ jobs:
         run: tox
         env:
           DJANGO_VERSION: ${{ matrix.django-version }}
+          DJANGO_TEST_SHARD: ${{ matrix.shard }}
 
   vector-tests:
     strategy:

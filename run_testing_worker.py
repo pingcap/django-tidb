@@ -30,6 +30,15 @@ import os
 with open("django_test_apps.txt", "r") as file:
     all_apps = file.read().split("\n")
 
+# DJANGO_TEST_SHARD=<index>/<count> (for example 1/2 or 2/2) runs every
+# <count>-th app, starting from the <index>-th one (counting from 1), so that
+# CI can split the apps across parallel jobs. Without it, every app runs.
+shard = os.environ.get("DJANGO_TEST_SHARD")
+if shard:
+    index, count = (int(n) for n in shard.split("/"))
+    start = index - 1
+    all_apps = all_apps[start::count]
+
 print("test apps: ", all_apps)
 
 if not all_apps:
