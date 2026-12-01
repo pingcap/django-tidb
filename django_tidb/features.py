@@ -188,7 +188,8 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 # https://github.com/pingcap/tidb/issues/61091
                 "model_fields.test_jsonfield.TestQuerying.test_lookups_special_chars",
                 "model_fields.test_jsonfield.TestQuerying.test_lookups_special_chars_double_quotes",
-                # https://github.com/pingcap/tidb/issues/65334
+                # ONLY_FULL_GROUP_BY rejects ANY_VALUE() inside an expression.
+                # https://github.com/pingcap/tidb/issues/73986
                 "aggregation.tests.AggregateTestCase.test_any_value_aggregate_clause",
                 # This test relies on MySQL's implicit physical scan order,
                 # which is an implementation detail rather than a guaranteed feature
