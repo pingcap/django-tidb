@@ -30,6 +30,48 @@ import os
 with open("django_test_apps.txt", "r") as file:
     all_apps = file.read().split("\n")
 
+# Approximate seconds that the slowest apps take on TiDB before v8.2.0,
+# measured in CI. Any other app is assumed to take DEFAULT_APP_SECONDS.
+APP_SECONDS = {
+    "migrations": 390,
+    "schema": 280,
+    "admin_views": 205,
+    "queries": 190,
+    "cache": 180,
+    "auth_tests": 115,
+    "prefetch_related": 90,
+    "fixtures_regress": 85,
+    "serializers": 65,
+    "delete": 50,
+}
+DEFAULT_APP_SECONDS = 15
+
+
+def app_seconds(app):
+    return APP_SECONDS.get(app, DEFAULT_APP_SECONDS)
+
+
+def split_apps(apps, count):
+    """Split apps into count groups that take about the same time."""
+    groups = [[] for _ in range(count)]
+    seconds = [0] * count
+    # Give each app, slowest first, to the group with the least time so far.
+    for app in sorted(apps, key=app_seconds, reverse=True):
+        i = seconds.index(min(seconds))
+        groups[i].append(app)
+        seconds[i] += app_seconds(app)
+    # Keep the order of django_test_apps.txt within each group.
+    return [[app for app in apps if app in group] for group in groups]
+
+
+# DJANGO_TEST_SHARD=<index>/<count> (for example 1/2 or 2/2) runs the
+# <index>-th of <count> groups of apps (counting from 1), so that CI can split
+# the apps across parallel jobs. Without it, every app runs.
+shard = os.environ.get("DJANGO_TEST_SHARD")
+if shard:
+    index, count = (int(n) for n in shard.split("/"))
+    all_apps = split_apps(all_apps, count)[index - 1]
+
 print("test apps: ", all_apps)
 
 if not all_apps:
