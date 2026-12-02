@@ -11,7 +11,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import operator
 from functools import cached_property
 
 from django.db.backends.mysql.features import (
@@ -289,9 +288,11 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     def can_introspect_foreign_keys(self):
         return self.connection.tidb_version >= (6, 6)
 
-    @cached_property
-    def supports_column_check_constraints(self):
-        return True
+    # Only used for the CHECK constraints of field types, such as the ones on
+    # PositiveIntegerField. TiDB accepts them even when it doesn't enforce
+    # them, and Django reads this feature in places that can't query the
+    # database (for example, Field.db_parameters() in a SimpleTestCase).
+    supports_column_check_constraints = True
 
     @cached_property
     def supports_expression_defaults(self):
@@ -299,9 +300,17 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         # https://docs.pingcap.com/tidb/dev/data-type-default-values#specify-expressions-as-default-values
         return True
 
-    supports_table_check_constraints = property(
-        operator.attrgetter("supports_column_check_constraints")
-    )
+    @cached_property
+    def supports_table_check_constraints(self):
+        # TiDB < 7.2 ignores CHECK constraints. TiDB >= 7.2 enforces them only
+        # if the global variable tidb_enable_check_constraint is ON (OFF by
+        # default); otherwise it doesn't create them and only emits a warning.
+        # https://docs.pingcap.com/tidb/stable/constraints#check
+        if self.connection.tidb_version < (7, 2):
+            return False
+        with self.connection.cursor() as cursor:
+            cursor.execute("SELECT @@global.tidb_enable_check_constraint")
+            return bool(int(cursor.fetchone()[0]))
 
     @cached_property
     def can_introspect_check_constraints(self):
