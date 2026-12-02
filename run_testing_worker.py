@@ -47,17 +47,19 @@ APP_SECONDS = {
 DEFAULT_APP_SECONDS = 15
 
 
+def app_seconds(app):
+    return APP_SECONDS.get(app, DEFAULT_APP_SECONDS)
+
+
 def split_apps(apps, count):
     """Split apps into count groups that take about the same time."""
     groups = [[] for _ in range(count)]
     seconds = [0] * count
     # Give each app, slowest first, to the group with the least time so far.
-    for app in sorted(
-        apps, key=lambda app: -APP_SECONDS.get(app, DEFAULT_APP_SECONDS)
-    ):
+    for app in sorted(apps, key=app_seconds, reverse=True):
         i = seconds.index(min(seconds))
         groups[i].append(app)
-        seconds[i] += APP_SECONDS.get(app, DEFAULT_APP_SECONDS)
+        seconds[i] += app_seconds(app)
     # Keep the order of django_test_apps.txt within each group.
     return [[app for app in apps if app in group] for group in groups]
 
