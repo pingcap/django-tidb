@@ -55,11 +55,30 @@ jobs:
           - 'v7.1.6'
           - 'v6.5.12'
         # Split the test apps across parallel jobs (see run_testing_worker.py).
+        # TiDB before v8.2.0 runs DDL statements slowly (#119), so the test
+        # apps are split across three jobs there and across two elsewhere.
         shard:
-          - '1/2'
-          - '2/2'
+          - 1
+          - 2
+          - 3
+        exclude:
+          - tidb-version: 'v8.5.8'
+            shard: 3
+          - tidb-version: 'v6.5.12'
+            shard: 3
+        include:
+          - tidb-version: 'v8.5.8'
+            shard-count: 2
+          - tidb-version: 'v8.1.2'
+            shard-count: 3
+          - tidb-version: 'v7.5.8'
+            shard-count: 3
+          - tidb-version: 'v7.1.6'
+            shard-count: 3
+          - tidb-version: 'v6.5.12'
+            shard-count: 2
 
-    name: py${{ matrix.python-version }}_tidb${{ matrix.tidb-version }}_django${{ matrix.django-version }}_shard${{ matrix.shard }}
+    name: py${{ matrix.python-version }}_tidb${{ matrix.tidb-version }}_django${{ matrix.django-version }}_shard${{ matrix.shard }}/${{ matrix.shard-count }}
     runs-on: ubuntu-latest
 
     steps:
@@ -87,7 +106,7 @@ jobs:
         run: tox
         env:
           DJANGO_VERSION: ${{ matrix.django-version }}
-          DJANGO_TEST_SHARD: ${{ matrix.shard }}
+          DJANGO_TEST_SHARD: ${{ matrix.shard }}/${{ matrix.shard-count }}
 
   vector-tests:
     strategy:
