@@ -26,6 +26,7 @@
 # limitations under the License.
 
 import os
+import subprocess
 
 with open("django_test_apps.txt", "r") as file:
     all_apps = file.read().split("\n")
@@ -77,11 +78,10 @@ print("test apps: ", all_apps)
 if not all_apps:
     exit()
 
-exitcode = os.WEXITSTATUS(
-    os.system(
-        """DJANGO_TEST_APPS="{apps}" bash ./django_test_suite.sh""".format(
-            apps=" ".join(all_apps)
-        )
-    )
+# Pass the apps in the environment instead of building a shell command, so
+# no value is ever parsed by a shell.
+result = subprocess.run(
+    ["bash", "./django_test_suite.sh"],
+    env={**os.environ, "DJANGO_TEST_APPS": " ".join(all_apps)},
 )
-exit(exitcode)
+exit(result.returncode)
