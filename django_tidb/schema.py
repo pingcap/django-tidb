@@ -71,5 +71,14 @@ class DatabaseSchemaEditor(MysqlDatabaseSchemaEditor):
         sql, params = super().table_sql(model)
         tidb_auto_id_cache = getattr(model._meta, "tidb_auto_id_cache", None)
         if tidb_auto_id_cache is not None:
-            sql += " AUTO_ID_CACHE %s" % tidb_auto_id_cache
+            # The value is put into the DDL as it is, so accept only integers
+            # (bool is a subclass of int).
+            if not isinstance(tidb_auto_id_cache, int) or isinstance(
+                tidb_auto_id_cache, bool
+            ):
+                raise ValueError(
+                    "Meta.tidb_auto_id_cache must be an integer, not %r."
+                    % (tidb_auto_id_cache,)
+                )
+            sql += " AUTO_ID_CACHE %d" % tidb_auto_id_cache
         return sql, params

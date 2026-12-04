@@ -1,7 +1,6 @@
 import re
 
 from django.db import models, connection
-from django.db.utils import ProgrammingError
 from django.test import TransactionTestCase
 from django.test.utils import isolate_apps
 
@@ -58,16 +57,31 @@ class TiDBAutoIDCacheTests(TransactionTestCase):
 
     @isolate_apps("tidb")
     def test_create_table_with_invalid_tidb_auto_id_cache(self):
-        class AutoIDCacheNode3(models.Model):
-            title = models.CharField(max_length=255)
-
-            class Meta:
-                app_label = "tidb"
-                tidb_auto_id_cache = "invalid"
-
-        with self.assertRaises(ProgrammingError):
-            with connection.schema_editor() as editor:
-                editor.create_model(AutoIDCacheNode3)
+        # The value is put into the DDL, so anything but an integer is
+        # rejected before any SQL runs.
+        values = ["invalid", "10", "1; DROP TABLE t", 1.5, True]
+        for i, value in enumerate(values):
+            with self.subTest(value=value):
+                model = type(
+                    "AutoIDCacheNode3_%d" % i,
+                    (models.Model,),
+                    {
+                        "title": models.CharField(max_length=255),
+                        "Meta": type(
+                            "Meta",
+                            (),
+                            {"app_label": "tidb", "tidb_auto_id_cache": value},
+                        ),
+                        "__module__": __name__,
+                    },
+                )
+                msg = "Meta.tidb_auto_id_cache must be an integer, not %r." % (value,)
+                with self.assertRaisesMessage(ValueError, msg):
+                    with connection.schema_editor() as editor:
+                        editor.create_model(model)
+                self.assertNotIn(
+                    model._meta.db_table, connection.introspection.table_names()
+                )
 
     @isolate_apps("tidb")
     def test_create_table_without_tidb_auto_id_cache(self):
