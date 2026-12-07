@@ -43,6 +43,16 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     def supports_foreign_keys(self):
         return self.connection.tidb_version >= (6, 6)
 
+    # on_delete=DB_CASCADE and DB_SET_NULL (Django >= 6.1) rely on the ON
+    # DELETE action of a foreign key constraint.
+    @cached_property
+    def supports_on_delete_db_cascade(self):
+        return self.supports_foreign_keys
+
+    @cached_property
+    def supports_on_delete_db_null(self):
+        return self.supports_foreign_keys
+
     @cached_property
     def indexes_foreign_keys(self):
         return self.connection.tidb_version >= (6, 6)
