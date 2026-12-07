@@ -28,3 +28,10 @@ class TiDBCheckConstraintFeatureTests(TransactionTestCase):
             connection.features.supports_table_check_constraints,
             self.tidb_enforces_check_constraints(),
         )
+
+    def test_supports_table_check_constraints_without_queries(self):
+        # Django reads this feature where queries are forbidden, for example
+        # in system checks run by a test for a database it doesn't use.
+        connection.features.__dict__.pop("supports_table_check_constraints", None)
+        with self.assertNumQueries(0):
+            connection.features.supports_table_check_constraints

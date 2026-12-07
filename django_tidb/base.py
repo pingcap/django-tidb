@@ -57,6 +57,23 @@ class DatabaseWrapper(MysqlDatabaseWrapper):
             )
 
     @cached_property
+    def mysql_server_data(self):
+        data = super().mysql_server_data
+        # Also read the server variables that DatabaseFeatures depends on, so
+        # that reading those features doesn't query the server later. Django
+        # reads features of every configured database, for example in system
+        # checks, also where queries are forbidden, such as in tests.
+        with self.temporary_connection() as cursor:
+            # TiDB < 7.2 doesn't have this variable, so this returns no rows.
+            cursor.execute("SHOW GLOBAL VARIABLES LIKE 'tidb_enable_check_constraint'")
+            row = cursor.fetchone()
+        return {
+            **data,
+            "tidb_enable_check_constraint": row is not None
+            and row[1].upper() in ("ON", "1"),
+        }
+
+    @cached_property
     def tidb_version(self):
         version = parse_tidb_version(self.mysql_server_info)
         if version is None:

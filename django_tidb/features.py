@@ -315,9 +315,7 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         # https://docs.pingcap.com/tidb/stable/constraints#check
         if self.connection.tidb_version < (7, 2):
             return False
-        with self.connection.cursor() as cursor:
-            cursor.execute("SELECT @@global.tidb_enable_check_constraint")
-            return bool(int(cursor.fetchone()[0]))
+        return self.connection.mysql_server_data["tidb_enable_check_constraint"]
 
     @cached_property
     def can_introspect_check_constraints(self):
