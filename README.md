@@ -169,6 +169,7 @@ But there are some limitations:
 
 - `tidb_auto_id_cache` can only affect the table creation, after that it will be ignored even if you change it.
 - `tidb_auto_id_cache` only affects the `AUTO_INCREMENT` column.
+- `tidb_auto_id_cache` must be an integer, such as `1`, not a string such as `"1"`. Django records the value in migration files as written, so if a migration file has it as a string, change it to an integer there too.
 
 ### Vector (Beta)
 
