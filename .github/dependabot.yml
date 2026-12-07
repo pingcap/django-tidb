@@ -16,3 +16,7 @@ updates:
           - "*"
     commit-message:
       prefix: "ci"
+    # Notify these maintainers when Dependabot opens a pull request.
+    assignees:
+      - "yahonda"
+      - "kenken0807"
