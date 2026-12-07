@@ -36,15 +36,19 @@ cd $DJANGO_TESTS_DIR/django/tests
 # multiple_database expects the content types to have the same IDs in the
 # default and other databases, which is no longer true once other apps have
 # used the databases, so it gets new test databases.
+# The first app also gets new test databases, so that a run doesn't reuse the
+# tables that an earlier run (for example on a local TiDB) left behind.
 FRESH_DB_APPS=" multiple_database "
 
 EXIT_STATUS=0
+FIRST_APP=1
 for DJANGO_TEST_APP in $DJANGO_TEST_APPS
 do
    KEEPDB="--keepdb"
-   if [[ "$FRESH_DB_APPS" == *" $DJANGO_TEST_APP "* ]]; then
+   if [[ $FIRST_APP -eq 1 || "$FRESH_DB_APPS" == *" $DJANGO_TEST_APP "* ]]; then
       KEEPDB=""
    fi
+   FIRST_APP=0
    python3 runtests.py $DJANGO_TEST_APP --noinput $KEEPDB --settings tidb_settings || EXIT_STATUS=$?
    if [[ $EXIT_STATUS -ne 0 ]]; then
       exit $EXIT_STATUS
