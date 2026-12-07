@@ -20,7 +20,7 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           # Keep in sync with the newest version in the tests matrix.
-          python-version: '3.14'
+          python-version: '3.15'
 
       - name: Install dependencies
         run: |
@@ -41,8 +41,9 @@ jobs:
           - '3.12'
           - '3.13'
           - '3.14'
+          - '3.15'
         django-version:
-          - '6.0.10'
+          - '6.1.3'
         # The latest patch release of each TiDB LTS series.
         # TiDB < 6.2.0 is not tested: it does not support savepoints, and
         # Django >= 4.2 (`debug_transaction`) makes all `assertNumQueries`
@@ -113,9 +114,9 @@ jobs:
       fail-fast: false
       matrix:
         python-version:
-          - '3.14'
+          - '3.15'
         django-version:
-          - '6.0.10'
+          - '6.1.3'
 
     name: vector-py${{ matrix.python-version }}_django${{ matrix.django-version }}
     runs-on: ubuntu-latest
