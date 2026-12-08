@@ -23,11 +23,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Keep in sync with the newest versions in ci.yml.
+        # The newest Python version in ci.yml, and the latest Django release
+        # rather than Django's main branch, so that a failure here comes from
+        # TiDB.
         python-version:
           - '3.15'
         django-version:
-          - '6.1.3'
+          - '6.1.4'
 
     name: py${{ matrix.python-version }}_tidbnightly_django${{ matrix.django-version }}
     runs-on: ubuntu-latest
