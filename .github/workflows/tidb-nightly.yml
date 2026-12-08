@@ -11,6 +11,7 @@ on:
     paths:
       - '.github/workflows/tidb-nightly.yml'
       - '.github/actions/setup-tidb/**'
+      - '.github/django/requirements.txt'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,15 +24,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The newest Python version in ci.yml, and the latest Django release
-        # rather than Django's main branch, so that a failure here comes from
-        # TiDB.
+        # The newest Python version in ci.yml.
         python-version:
           - '3.15'
-        django-version:
-          - '6.1.4'
 
-    name: py${{ matrix.python-version }}_tidbnightly_django${{ matrix.django-version }}
+    name: py${{ matrix.python-version }}_tidbnightly
     runs-on: ubuntu-latest
 
     steps:
@@ -50,6 +47,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libmemcached-dev zlib1g-dev
 
+      # A Django release rather than Django's main branch, so that a failure
+      # here comes from TiDB. Dependabot keeps it at the latest patch release.
+      - name: Read the Django version
+        id: django
+        run: echo "version=$(sed -n 's/^django==//p' .github/django/requirements.txt)" >> "$GITHUB_OUTPUT"
+
       - name: Setup TiDB
         uses: ./.github/actions/setup-tidb
         with:
@@ -58,7 +61,7 @@ jobs:
       - name: Run tests
         run: tox
         env:
-          DJANGO_VERSION: ${{ matrix.django-version }}
+          DJANGO_VERSION: ${{ steps.django.outputs.version }}
           # Run every test app even if one fails, to see all failures on
           # nightly in one run.
           DJANGO_TEST_FAIL_FAST: '0'
