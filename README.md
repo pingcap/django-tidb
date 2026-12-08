@@ -127,6 +127,8 @@ To use `AUTO_RANDOM` in Django, you can do it in either of the following two way
 
 `BigAutoRandomField` is a subclass of `BigAutoField`, it can only be used for primary key and its behavior can be controlled by setting the parameters `shard_bits` and `range`. For detailed information, please refer to the [documentation](https://docs.pingcap.com/tidb/stable/auto-random#basic-concepts).
 
+`shard_bits` and `range` must be integers, such as `5`, not strings such as `"5"`. Django records the values in migration files as written, so if a migration file has them as strings, change them to integers there too.
+
 Migrate from `AUTO_INCREMENT` to `AUTO_RANDOM`:
 
 1. Check if the original column is `BigAutoField(bigint)`, if not, migrate it to `BigAutoField(bigint)` first.

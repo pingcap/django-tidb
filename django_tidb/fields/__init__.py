@@ -22,11 +22,12 @@ class BigAutoRandomField(BigAutoField):
         return "BigAutoRandomField"
 
     def check(self, **kwargs):
-        return [
-            *super().check(**kwargs),
-            *self._check_range(),
-            *self._check_shard_bits(),
-        ]
+        errors = [*self._check_range(), *self._check_shard_bits()]
+        if errors:
+            # The database checks call db_type(), which raises ValueError for
+            # these values. Report the errors above instead.
+            kwargs.pop("databases", None)
+        return [*super().check(**kwargs), *errors]
 
     def _check_shard_bits(self):
         if self.shard_bits is None:
@@ -79,10 +80,17 @@ class BigAutoRandomField(BigAutoField):
         return name, path, args, kwargs
 
     def db_type(self, connection):
-        data = self.db_type_parameters(connection)
+        # The values are put into the DDL as they are, so accept only integers
+        # (bool is a subclass of int). The system checks don't cover the
+        # fields in migration files.
+        for name in ("shard_bits", "range"):
+            value = getattr(self, name)
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise ValueError(
+                    "BigAutoRandomField '%s' must be an integer, not %r."
+                    % (name, value)
+                )
         if connection.tidb_version < (6, 3):
             # TiDB < 6.3 doesn't support define AUTO_RANDOM with range
-            data_type = "bigint AUTO_RANDOM(%(shard_bits)s)"
-        else:
-            data_type = "bigint AUTO_RANDOM(%(shard_bits)s, %(range)s)"
-        return data_type % data
+            return "bigint AUTO_RANDOM(%d)" % self.shard_bits
+        return "bigint AUTO_RANDOM(%d, %d)" % (self.shard_bits, self.range)

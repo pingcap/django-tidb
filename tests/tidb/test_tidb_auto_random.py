@@ -403,3 +403,54 @@ class TiDBAutoRandomMigrateTests(TransactionTestCase):
                     )
                     id = model._meta.get_field("id")
                     self.assertEqual(id.check(), [checks.Error(message, obj=id)])
+
+    @isolate_apps("tidb")
+    def test_create_table_explicit_auto_random_field_with_non_integer_values_in_ddl(
+        self,
+    ):
+        # The system checks don't cover the fields in migration files, so
+        # db_type() rejects anything but an integer before any SQL runs.
+        values = [None, 5.5, True, "5", "5); DROP TABLE t; --"]
+        for i, attr in enumerate(["shard_bits", "range"]):
+            for j, value in enumerate(values):
+                with self.subTest(attr=attr, value=value):
+                    model = type(
+                        "AutoRandomDDLNode%d_%d" % (i, j),
+                        (models.Model,),
+                        {
+                            "id": BigAutoRandomField(primary_key=True, **{attr: value}),
+                            "Meta": type("Meta", (), {"app_label": "tidb"}),
+                            "__module__": __name__,
+                        },
+                    )
+                    msg = "BigAutoRandomField '%s' must be an integer, not %r." % (
+                        attr,
+                        value,
+                    )
+                    with self.assertRaisesMessage(ValueError, msg):
+                        with connection.schema_editor() as editor:
+                            editor.create_model(model)
+                    self.assertNotIn(
+                        model._meta.db_table, connection.introspection.table_names()
+                    )
+
+    @isolate_apps("tidb")
+    def test_check_with_databases_and_non_integer_value(self):
+        # The database checks call db_type(), which raises for these values,
+        # so check() reports the field's own error instead.
+        class AutoRandomNode10(models.Model):
+            id = BigAutoRandomField(primary_key=True, shard_bits="5")
+
+            class Meta:
+                app_label = "tidb"
+
+        id = AutoRandomNode10._meta.get_field("id")
+        self.assertEqual(
+            id.check(databases=["default"]),
+            [
+                checks.Error(
+                    "BigAutoRandomField 'shard_bits' attribute must be an integer between 1 and 15.",
+                    obj=id,
+                )
+            ],
+        )
