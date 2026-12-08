@@ -3,6 +3,11 @@ on:
   push:
     branches:
       - main
+  # Django's main branch changes without any change here, so also test main
+  # once a week. Scheduled runs use the default branch (main) only.
+  schedule:
+    # Monday 00:00 UTC (09:00 JST)
+    - cron: '0 0 * * 1'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -11,6 +16,8 @@ concurrency:
 jobs:
   lint:
     name: lint
+    # Scheduled runs only in the main repository, not in forks.
+    if: github.event_name != 'schedule' || github.repository == 'pingcap/django-tidb'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,18 +39,21 @@ jobs:
            tox -e lint
 
   tests:
+    # Scheduled runs only in the main repository, not in forks.
+    if: github.event_name != 'schedule' || github.repository == 'pingcap/django-tidb'
     strategy:
       fail-fast: false
       matrix:
-        # Every Python version supported by the Django series, tested against
-        # every TiDB version.
+        # Every Python version supported by Django's main branch, tested
+        # against every TiDB version. Each released Django series is tested on
+        # its stable/X.Y.x branch.
         python-version:
           - '3.12'
           - '3.13'
           - '3.14'
           - '3.15'
         django-version:
-          - '6.1.3'
+          - 'main'
         # The latest patch release of each TiDB LTS series.
         # TiDB < 6.2.0 is not tested: it does not support savepoints, and
         # Django >= 4.2 (`debug_transaction`) makes all `assertNumQueries`
@@ -110,13 +120,15 @@ jobs:
           DJANGO_TEST_SHARD: ${{ matrix.shard }}/${{ matrix.shard-count }}
 
   vector-tests:
+    # Scheduled runs only in the main repository, not in forks.
+    if: github.event_name != 'schedule' || github.repository == 'pingcap/django-tidb'
     strategy:
       fail-fast: false
       matrix:
         python-version:
           - '3.15'
         django-version:
-          - '6.1.3'
+          - 'main'
 
     name: vector-py${{ matrix.python-version }}_django${{ matrix.django-version }}
     runs-on: ubuntu-latest

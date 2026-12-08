@@ -16,7 +16,7 @@
 
 from .patch import monkey_patch
 
-__version__ = "6.1.0"
+__version__ = "6.2.0.dev0"
 
 
 monkey_patch()
