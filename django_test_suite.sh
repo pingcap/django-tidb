@@ -30,6 +30,15 @@ mkdir -p $DJANGO_TESTS_DIR/django/tests/tidb_field_defaults && cp -R ./tests/tid
 cd $DJANGO_TESTS_DIR/django && pip3 install -e . && pip3 install -r tests/requirements/py3.txt && pip3 install -r tests/requirements/mysql.txt; cd ../../
 cd $DJANGO_TESTS_DIR/django/tests
 
+# Show which Django commit is tested: DJANGO_VERSION can be a branch, such as
+# main. Keep this below line 31: the vector job in ci.yml inserts lines after
+# lines 27 and 31.
+DJANGO_COMMIT="$(git -C .. log -1 --format='%H (%cs)')"
+echo "Django $DJANGO_VERSION: $DJANGO_COMMIT"
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+   echo "Django \`$DJANGO_VERSION\`: $DJANGO_COMMIT" >> "$GITHUB_STEP_SUMMARY"
+fi
+
 # Keep the test databases between test apps (--keepdb), so that the tables of
 # the contrib apps aren't created again for every app. TiDB before v8.2.0
 # runs DDL statements slowly (#119).
