@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - main
+      - stable/5.2.x
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
