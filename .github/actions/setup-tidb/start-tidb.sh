@@ -188,8 +188,8 @@ configure_tidb() {
     set_global tidb_enable_check_constraint ON
   fi
 
-  # Django recreates the test databases for every test app run, issuing many
-  # ADD INDEX / ADD FOREIGN KEY statements on empty tables. The ingest-based
+  # Django creates the tables of every test app, issuing many ADD INDEX /
+  # ADD FOREIGN KEY statements on empty tables. The ingest-based
   # fast reorg path costs ~2s per index there, so use the transactional
   # backfill instead. Distributed execution requires fast reorg, so it must
   # be turned off first.
