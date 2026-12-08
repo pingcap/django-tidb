@@ -251,9 +251,10 @@ Test.objects.alias(distance=CosineDistance('embedding', [3, 1, 2])).filter(dista
     TiDB X kernel, which reports calendar-based versions such as
     `CLOUD.202603.22`. TiDB X `CLOUD.202603.1` and newer is supported.
     django-tidb warns when it connects to an older TiDB X kernel.
-- Django 6.1. For other Django versions, use the matching django-tidb release
-  (see [Installing django-tidb](#installing-django-tidb)).
-- Python 3.12 and newer, as required by Django 6.1.
+- The `main` branch is tested against Django's `main` branch (Django 6.2 in
+  development). For released Django versions, use the matching django-tidb
+  release (see [Installing django-tidb](#installing-django-tidb)).
+- Python 3.12 and newer, as required by Django's `main` branch.
 
 ## Test
 
@@ -293,15 +294,15 @@ $ pkill -f "tiup playground"
 Run all integration tests:
 
 ```bash
-$ DJANGO_VERSION=6.1.3 python run_testing_worker.py
+$ DJANGO_VERSION=main python run_testing_worker.py
 ```
 
-`DJANGO_VERSION` is a tag or branch of [django/django](https://github.com/django/django), which is cloned into `django_tests_dir`. Use the latest patch release of the Django series: `6.1` would check out 6.1.0.
+`DJANGO_VERSION` is a tag or branch of [django/django](https://github.com/django/django), which is cloned into `django_tests_dir`. On a `stable/X.Y.x` branch, use the latest patch release of that Django series, for example `6.1.3`: `6.1` would check out 6.1.0.
 
 `run_testing_worker.py` runs every test app listed in `django_test_apps.txt`, one at a time. To run only some of them, call `django_test_suite.sh` with `DJANGO_TEST_APPS`:
 
 ```bash
-$ DJANGO_TEST_APPS="basic delete" DJANGO_VERSION=6.1.3 bash django_test_suite.sh
+$ DJANGO_TEST_APPS="basic delete" DJANGO_VERSION=main bash django_test_suite.sh
 ```
 
 ## Migrate from previous versions
