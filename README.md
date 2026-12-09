@@ -243,9 +243,11 @@ Test.objects.alias(distance=CosineDistance('embedding', [3, 1, 2])).filter(dista
 
 ## Supported versions
 
-- TiDB 6.2 and newer. TiDB before v6.2.0 does not support `SAVEPOINT`, which
-  Django 4.2 and newer rely on. CI tests the
-  [LTS releases](https://www.pingcap.com/tidb-release-support-policy/) from v6.5.
+- TiDB 6.5 and newer. CI tests the TiDB releases supported under the
+  [TiDB release support policy](https://www.pingcap.com/tidb-release-support-policy/),
+  and django-tidb supports the ones that pass. The minimum is raised some time
+  after the oldest one reaches the end of its support (EOL). Connecting to an
+  older TiDB raises `NotSupportedError`.
 - TiDB Cloud (see [TiDB Cloud release notes](https://docs.pingcap.com/releases/tidb-cloud/)):
   - Starter, Essential instances created before June 30, 2026, and Dedicated
     report TiDB versions such as `v8.5.8`, the same as self-managed TiDB.
@@ -316,6 +318,5 @@ Releases on PyPI before 3.0.0 are published from repository https://github.com/b
 ## Known issues
 
 - TiDB before v6.6.0 does not support FOREIGN KEY constraints([#18209](https://github.com/pingcap/tidb/issues/18209)).
-- TiDB before v6.2.0 does not support SAVEPOINT([#6840](https://github.com/pingcap/tidb/issues/6840)).
 - TiDB enforces CHECK constraints only on v7.2.0 or later with the global variable [`tidb_enable_check_constraint`](https://docs.pingcap.com/tidb/stable/system-variables#tidb_enable_check_constraint-new-in-v720) set to `ON`. It is `OFF` by default, also on TiDB Cloud. Otherwise, Django doesn't create the `CheckConstraint`s in `Meta.constraints` and reports `models.W027`. Turning the variable on later doesn't add the constraints to tables that already exist.
 - TiDB has limited support for default value expressions, please refer to the [documentation](https://docs.pingcap.com/tidb/dev/data-type-default-values#specify-expressions-as-default-values).
