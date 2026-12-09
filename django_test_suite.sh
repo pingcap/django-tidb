@@ -17,6 +17,10 @@ set -x -o pipefail
 # Disable buffering, so that the logs stream through.
 export PYTHONUNBUFFERED=1
 
+# The Django release in .github/django/requirements.txt, the latest patch
+# release. Set DJANGO_VERSION to test another tag or branch of django/django.
+DJANGO_VERSION="${DJANGO_VERSION:-$(sed -n 's/^django==//p' .github/django/requirements.txt)}"
+
 export DJANGO_TESTS_DIR="django_tests_dir"
 mkdir -p $DJANGO_TESTS_DIR
 
