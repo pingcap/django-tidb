@@ -298,7 +298,11 @@ Run all integration tests:
 $ python run_testing_worker.py
 ```
 
-The tests run against the Django release in `.github/django/requirements.txt`, the latest patch release of Django 6.1, which is cloned into `django_tests_dir`. To test another tag or branch of [django/django](https://github.com/django/django) in the 6.1 series, set `DJANGO_VERSION`, for example `DJANGO_VERSION=stable/6.1.x` to test the fixes for the next patch release.
+The tests run against the Django release in `.github/django/requirements.txt`, the latest patch release of Django 6.1, which is cloned into `django_tests_dir`. To test another tag or branch of [django/django](https://github.com/django/django) in the 6.1 series, set `DJANGO_VERSION`. For example, to test the fixes for the next patch release:
+
+```bash
+$ DJANGO_VERSION=stable/6.1.x python run_testing_worker.py
+```
 
 `run_testing_worker.py` runs every test app listed in `django_test_apps.txt`, one at a time. To run only some of them, call `django_test_suite.sh` with `DJANGO_TEST_APPS`:
 
