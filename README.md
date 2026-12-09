@@ -295,15 +295,19 @@ $ pkill -f "tiup playground"
 Run all integration tests:
 
 ```bash
-$ DJANGO_VERSION=6.1.3 python run_testing_worker.py
+$ python run_testing_worker.py
 ```
 
-`DJANGO_VERSION` is a tag or branch of [django/django](https://github.com/django/django), which is cloned into `django_tests_dir`. Use the latest patch release of the Django series: `6.1` would check out 6.1.0.
+The tests run against the Django release in `.github/django/requirements.txt`, the latest patch release of Django 6.1, which is cloned into `django_tests_dir`. To test another tag or branch of [django/django](https://github.com/django/django) in the 6.1 series, set `DJANGO_VERSION`. For example, to test the fixes for the next patch release:
+
+```bash
+$ DJANGO_VERSION=stable/6.1.x python run_testing_worker.py
+```
 
 `run_testing_worker.py` runs every test app listed in `django_test_apps.txt`, one at a time. To run only some of them, call `django_test_suite.sh` with `DJANGO_TEST_APPS`:
 
 ```bash
-$ DJANGO_TEST_APPS="basic delete" DJANGO_VERSION=6.1.3 bash django_test_suite.sh
+$ DJANGO_TEST_APPS="basic delete" bash django_test_suite.sh
 ```
 
 ## Migrate from previous versions
