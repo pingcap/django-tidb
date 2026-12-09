@@ -13,9 +13,9 @@ def compile_expression(expression, using_connection):
 
 class ChrTests(SimpleTestCase):
     """
-    django-tidb replaces Chr.as_mysql because TiDB doesn't support utf16.
-    The replacement must keep Django's implementation for connections to
-    MySQL in the same process. Compiling the SQL doesn't need a server.
+    django-tidb compiles Chr with utf8mb4 in its own SQL compiler, because
+    TiDB doesn't support utf16. Connections to MySQL in the same process
+    keep Django's implementation. Compiling the SQL doesn't need a server.
     """
 
     def test_tidb_uses_utf8mb4(self):
