@@ -1,0 +1,3 @@
+# The Django release that ci.yml tests. Dependabot updates it to the latest
+# patch release of Django 6.1.
+django==6.1.3
