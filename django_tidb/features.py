@@ -277,7 +277,9 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                     }
                 }
             )
-        if self.connection.tidb_version >= (9,):
+        # TiDB X has calendar-based versions, which compare newer than (9,),
+        # but TiDB X CLOUD.202603.20 is not affected.
+        if not self.connection.is_tidb_x and self.connection.tidb_version >= (9,):
             skips.update(
                 {
                     "tidb_9_and_later": {
