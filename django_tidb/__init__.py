@@ -11,9 +11,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Check Django compatibility before other imports which may fail if the
-# wrong version of Django is installed.
-
 from .patch import monkey_patch
 
 __version__ = "6.2.0.dev0"
