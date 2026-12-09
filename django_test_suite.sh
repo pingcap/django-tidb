@@ -21,7 +21,7 @@ export DJANGO_TESTS_DIR="django_tests_dir"
 mkdir -p $DJANGO_TESTS_DIR
 
 pip3 install -e .
-git clone --depth 1  --branch $DJANGO_VERSION https://github.com/django/django.git $DJANGO_TESTS_DIR/django
+git clone --depth 1  --branch "${DJANGO_VERSION:=main}" https://github.com/django/django.git $DJANGO_TESTS_DIR/django
 cp tidb_settings.py $DJANGO_TESTS_DIR/django/tidb_settings.py
 cp tidb_settings.py $DJANGO_TESTS_DIR/django/tests/tidb_settings.py
 mkdir -p $DJANGO_TESTS_DIR/django/tests/tidb && cp -R ./tests/tidb/. $DJANGO_TESTS_DIR/django/tests/tidb
@@ -30,6 +30,9 @@ mkdir -p $DJANGO_TESTS_DIR/django/tests/tidb_field_defaults && cp -R ./tests/tid
 cd $DJANGO_TESTS_DIR/django && pip3 install -e . && pip3 install -r tests/requirements/py3.txt && pip3 install -r tests/requirements/mysql.txt; cd ../../
 cd $DJANGO_TESTS_DIR/django/tests
 
+# DJANGO_VERSION is a tag or branch of django/django. git clone above sets it
+# to main if it is empty, so that the latest commit of Django's main branch
+# is tested.
 # Show which Django commit is tested: DJANGO_VERSION can be a branch, such as
 # main. Keep this below line 31: the vector job in ci.yml inserts lines after
 # lines 27 and 31.
