@@ -1,0 +1,3 @@
+# The Django release that the TiDB nightly workflow tests. Dependabot updates
+# it to the latest patch release of the same series.
+django==6.1.4

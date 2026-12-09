@@ -1,0 +1,67 @@
+name: TiDB nightly
+
+# Test against TiDB nightly once a day to catch changes in TiDB early.
+# New nightly builds appear on the TiUP mirror around 02:30 and 14:50 UTC.
+on:
+  schedule:
+    # 16:00 UTC (01:00 JST)
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/tidb-nightly.yml'
+      - '.github/actions/setup-tidb/**'
+      - '.github/django/requirements.txt'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    # Scheduled runs only in the main repository, not in forks.
+    if: github.event_name != 'schedule' || github.repository == 'pingcap/django-tidb'
+    strategy:
+      fail-fast: false
+      matrix:
+        # The newest Python version in ci.yml.
+        python-version:
+          - '3.15'
+
+    name: py${{ matrix.python-version }}_tidbnightly
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install tox tox-gh-actions
+          sudo apt-get update
+          sudo apt-get install -y libmemcached-dev zlib1g-dev
+
+      # A Django release rather than Django's main branch, so that a failure
+      # here comes from TiDB. Dependabot keeps it at the latest patch release.
+      - name: Read the Django version
+        id: django
+        run: echo "version=$(sed -n 's/^django==//p' .github/django/requirements.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup TiDB
+        uses: ./.github/actions/setup-tidb
+        with:
+          tidb-version: nightly
+
+      - name: Run tests
+        run: tox
+        env:
+          DJANGO_VERSION: ${{ steps.django.outputs.version }}
+          # Run every test app even if one fails, to see all failures on
+          # nightly in one run.
+          DJANGO_TEST_FAIL_FAST: '0'

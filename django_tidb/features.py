@@ -277,6 +277,19 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                     }
                 }
             )
+        # TiDB X has calendar-based versions, which compare newer than (9,),
+        # but TiDB X CLOUD.202603.20 is not affected.
+        if not self.connection.is_tidb_x and self.connection.tidb_version >= (9,):
+            skips.update(
+                {
+                    "tidb_9_and_later": {
+                        # information_schema compares table names case
+                        # sensitively although lower_case_table_names is 2.
+                        # https://github.com/pingcap/tidb/issues/74289
+                        "migrations.test_commands.MigrateTests.test_migrate_fake_initial_case_insensitive",
+                    }
+                }
+            )
         if django.VERSION >= (6, 1) and not self.supports_json_null_default:
             skips.update(
                 {

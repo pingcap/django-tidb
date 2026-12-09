@@ -49,7 +49,10 @@ fi
 # tables that an earlier run (for example on a local TiDB) left behind.
 FRESH_DB_APPS=" multiple_database "
 
+# Stop at the first failing test app, unless DJANGO_TEST_FAIL_FAST=0. Then
+# run every test app, list the failing ones at the end and exit with 1.
 EXIT_STATUS=0
+FAILED_APPS=()
 FIRST_APP=1
 for DJANGO_TEST_APP in $DJANGO_TEST_APPS
 do
@@ -58,9 +61,25 @@ do
       KEEPDB=""
    fi
    FIRST_APP=0
-   python3 runtests.py $DJANGO_TEST_APP --noinput $KEEPDB --settings tidb_settings || EXIT_STATUS=$?
-   if [[ $EXIT_STATUS -ne 0 ]]; then
-      exit $EXIT_STATUS
+   STATUS=0
+   python3 runtests.py $DJANGO_TEST_APP --noinput $KEEPDB --settings tidb_settings || STATUS=$?
+   if [[ $STATUS -ne 0 ]]; then
+      if [[ "${DJANGO_TEST_FAIL_FAST:-1}" != 0 ]]; then
+         exit $STATUS
+      fi
+      EXIT_STATUS=1
+      FAILED_APPS+=("$DJANGO_TEST_APP")
    fi
 done
+if [[ ${#FAILED_APPS[@]} -gt 0 ]]; then
+   { set +x; } 2>/dev/null
+   echo "Failed test apps: ${FAILED_APPS[*]}"
+   if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+      {
+         echo "### Failed test apps"
+         echo
+         printf -- '- %s\n' "${FAILED_APPS[@]}"
+      } >> "$GITHUB_STEP_SUMMARY"
+   fi
+fi
 exit $EXIT_STATUS
