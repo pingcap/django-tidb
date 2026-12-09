@@ -42,8 +42,6 @@ jobs:
           - '3.12'
           - '3.13'
           - '3.14'
-        django-version:
-          - '6.0.10'
         # The latest patch release of each TiDB LTS series.
         # TiDB < 6.2.0 is not tested: it does not support savepoints, and
         # Django >= 4.2 (`debug_transaction`) makes all `assertNumQueries`
@@ -56,7 +54,7 @@ jobs:
           - 'v7.1.6'
           - 'v6.5.12'
 
-    name: py${{ matrix.python-version }}_tidb${{ matrix.tidb-version }}_django${{ matrix.django-version }}
+    name: py${{ matrix.python-version }}_tidb${{ matrix.tidb-version }}_django6.0
     runs-on: ubuntu-latest
 
     steps:
@@ -80,10 +78,15 @@ jobs:
         with:
           tidb-version: ${{ matrix.tidb-version }}
 
+      # Dependabot keeps the Django version at the latest patch release.
+      - name: Read the Django version
+        id: django
+        run: echo "version=$(sed -n 's/^django==//p' .github/django/requirements.txt)" >> "$GITHUB_OUTPUT"
+
       - name: Run tests
         run: tox
         env:
-          DJANGO_VERSION: ${{ matrix.django-version }}
+          DJANGO_VERSION: ${{ steps.django.outputs.version }}
 
   vector-tests:
     strategy:
@@ -91,10 +94,8 @@ jobs:
       matrix:
         python-version:
           - '3.14'
-        django-version:
-          - '6.0.10'
 
-    name: vector-py${{ matrix.python-version }}_django${{ matrix.django-version }}
+    name: vector-py${{ matrix.python-version }}_django6.0
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -126,7 +127,12 @@ jobs:
           echo -n "tidb_vector" > django_test_apps.txt
           cat django_test_apps.txt
 
+      # Dependabot keeps the Django version at the latest patch release.
+      - name: Read the Django version
+        id: django
+        run: echo "version=$(sed -n 's/^django==//p' .github/django/requirements.txt)" >> "$GITHUB_OUTPUT"
+
       - name: Run tests
         run: tox
         env:
-          DJANGO_VERSION: ${{ matrix.django-version }}
+          DJANGO_VERSION: ${{ steps.django.outputs.version }}
