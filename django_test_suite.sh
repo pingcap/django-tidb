@@ -17,6 +17,10 @@ set -x -o pipefail
 # Disable buffering, so that the logs stream through.
 export PYTHONUNBUFFERED=1
 
+# Django's main branch, which this branch is tested against. Set
+# DJANGO_VERSION to test another tag or branch of django/django.
+DJANGO_VERSION="${DJANGO_VERSION:-main}"
+
 export DJANGO_TESTS_DIR="django_tests_dir"
 mkdir -p $DJANGO_TESTS_DIR
 
@@ -31,8 +35,8 @@ cd $DJANGO_TESTS_DIR/django && pip3 install -e . && pip3 install -r tests/requir
 cd $DJANGO_TESTS_DIR/django/tests
 
 # Show which Django commit is tested: DJANGO_VERSION can be a branch, such as
-# main. Keep this below line 31: the vector job in ci.yml inserts lines after
-# lines 27 and 31.
+# main. Keep this below line 35: the vector job in ci.yml inserts lines after
+# lines 31 and 35.
 DJANGO_COMMIT="$(git -C .. log -1 --format='%H (%cs)')"
 echo "Django $DJANGO_VERSION: $DJANGO_COMMIT"
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
