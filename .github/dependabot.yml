@@ -123,3 +123,23 @@ updates:
     assignees:
       - "yahonda"
       - "kenken0807"
+
+  # Keep the lint tools in the "lint" dependency group in pyproject.toml up to
+  # date.
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    allow:
+      - dependency-name: "flake8"
+      - dependency-name: "black"
+    # Update both in a single pull request.
+    groups:
+      lint:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "ci"
+    assignees:
+      - "yahonda"
+      - "kenken0807"

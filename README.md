@@ -317,7 +317,7 @@ $ DJANGO_TEST_APPS="basic delete" bash django_test_suite.sh
 
 ### Lint
 
-The versions of the lint tools are in the `lint` dependency group in `pyproject.toml`:
+The versions of the lint tools are in the `lint` dependency group in `pyproject.toml`, and Dependabot updates them:
 
 ```bash
 $ uv pip install --group lint
