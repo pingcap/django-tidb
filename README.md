@@ -299,7 +299,13 @@ Run all integration tests:
 $ python run_testing_worker.py
 ```
 
-The tests run against the latest commit of Django's `main` branch, which is cloned into `django_tests_dir`. `django_test_suite.sh` prints the commit it tests. To test another tag or branch of [django/django](https://github.com/django/django), set `DJANGO_VERSION`. On a `stable/X.Y.x` branch, the default is the Django release in `.github/django/requirements.txt`, the latest patch release of that Django series.
+The tests run against the latest commit of Django's `main` branch, which is fetched into `django_tests_dir`. `django_test_suite.sh` prints the commit it tests. To test another branch, a tag or a full 40-character commit hash of [django/django](https://github.com/django/django), set `DJANGO_VERSION`, for example to a commit on Django's `main` branch:
+
+```bash
+$ DJANGO_VERSION=772fe0ac781c31cba6827337dcaeb7f08b7473b2 python run_testing_worker.py
+```
+
+On a `stable/X.Y.x` branch, the default is the Django release in `.github/django/requirements.txt`, the latest patch release of that Django series.
 
 `run_testing_worker.py` runs every test app listed in `django_test_apps.txt`, one at a time. To run only some of them, call `django_test_suite.sh` with `DJANGO_TEST_APPS`:
 

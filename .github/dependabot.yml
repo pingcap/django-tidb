@@ -21,11 +21,44 @@ updates:
       - "yahonda"
       - "kenken0807"
 
-  # Keep the Django release tested by tidb-nightly.yml at the latest patch
-  # release of its series. Moving to the next series (6.1 to 6.2) is done by
-  # hand.
+  # Keep the Django release in .github/django/requirements.txt at the latest
+  # patch release of its series: on main for tidb-nightly.yml, and on each
+  # stable branch for ci.yml. Moving main to the next series (6.1 to 6.2) is
+  # done by hand.
   - package-ecosystem: "pip"
     directory: "/.github/django"
+    schedule:
+      interval: "weekly"
+    ignore:
+      - dependency-name: "django"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+    commit-message:
+      prefix: "ci"
+    assignees:
+      - "yahonda"
+      - "kenken0807"
+
+  - package-ecosystem: "pip"
+    directory: "/.github/django"
+    target-branch: "stable/6.0.x"
+    schedule:
+      interval: "weekly"
+    ignore:
+      - dependency-name: "django"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+    commit-message:
+      prefix: "ci"
+    assignees:
+      - "yahonda"
+      - "kenken0807"
+
+  - package-ecosystem: "pip"
+    directory: "/.github/django"
+    target-branch: "stable/6.1.x"
     schedule:
       interval: "weekly"
     ignore:
