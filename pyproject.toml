@@ -27,7 +27,7 @@ classifiers = [
 dynamic = ["version"]
 
 [project.urls]
-"Homepage" = "https://github.com/pingcap/tidb"
+"Homepage" = "https://github.com/pingcap/django-tidb"
 "Bug Reports" = "https://github.com/pingcap/django-tidb/issues"
 "Source" = "https://github.com/pingcap/django-tidb"
 
