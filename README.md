@@ -220,7 +220,13 @@ you can use the command ```deactivate``` to exit from the virtual environment.
 run all integration tests.
 
 ```bash
-$ DJANGO_VERSION=3.2.12 python run_testing_worker.py
+$ python run_testing_worker.py
+```
+
+The tests run against the Django release in `.github/django/requirements.txt`, the latest patch release of Django 5.2, which is cloned into `django_tests_dir`. To test another tag or branch of [django/django](https://github.com/django/django) in the 5.2 series, set `DJANGO_VERSION`. For example, to test the fixes for the next patch release:
+
+```bash
+$ DJANGO_VERSION=stable/5.2.x python run_testing_worker.py
 ```
 
 ## Migrate from previous versions
