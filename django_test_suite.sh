@@ -21,7 +21,7 @@ export DJANGO_TESTS_DIR="django_tests_dir"
 mkdir -p $DJANGO_TESTS_DIR
 
 pip3 install -e .
-git clone --depth 1  --branch $DJANGO_VERSION https://github.com/django/django.git $DJANGO_TESTS_DIR/django
+git init -q $DJANGO_TESTS_DIR/django && git -C $DJANGO_TESTS_DIR/django fetch --depth 1 https://github.com/django/django.git "$DJANGO_VERSION" && git -C $DJANGO_TESTS_DIR/django checkout -q FETCH_HEAD
 cp tidb_settings.py $DJANGO_TESTS_DIR/django/tidb_settings.py
 cp tidb_settings.py $DJANGO_TESTS_DIR/django/tests/tidb_settings.py
 mkdir -p $DJANGO_TESTS_DIR/django/tests/tidb && cp -R ./tests/tidb/. $DJANGO_TESTS_DIR/django/tests/tidb
