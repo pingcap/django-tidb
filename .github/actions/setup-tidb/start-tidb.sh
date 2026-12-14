@@ -118,6 +118,36 @@ if ! command -v tiup >/dev/null 2>&1; then
   fi
 fi
 
+# Temporary workaround for pingcap/tiup#2770 and pingcap/tiup#2771: the
+# mirror's snapshot.json references a PD component manifest (8003.pd.json)
+# that is missing, so `tiup playground` fails before it starts anything.
+# Pass a PD binary with --pd.binpath, so that TiUP doesn't need that manifest:
+# the installed one (in CI, from the components cache), or else one extracted
+# from the PD archive on the mirror, which is still there. Not for nightly:
+# its PD version name isn't known without the manifest, so it keeps failing
+# until the mirror is fixed. Remove this once it is.
+PD_ARGS=()
+prepare_pd_binary() {
+  if [[ "$TIDB_VERSION" == nightly ]]; then
+    return 0
+  fi
+  local dir="$TIUP_HOME/components/pd/$TIDB_VERSION" os arch
+  if [[ ! -x "$dir/pd-server" ]]; then
+    dir="${RUNNER_TEMP:-/tmp}/pd-$TIDB_VERSION"
+    os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+    case "$(uname -m)" in
+      x86_64 | amd64) arch=amd64 ;;
+      aarch64 | arm64) arch=arm64 ;;
+      *) echo "Unsupported architecture: $(uname -m)" >&2; return 1 ;;
+    esac
+    mkdir -p "$dir"
+    curl --proto '=https' --tlsv1.2 -fsSL --retry 3 \
+      "$TIUP_MIRROR/pd-$TIDB_VERSION-$os-$arch.tar.gz" | tar -xz -C "$dir"
+  fi
+  PD_ARGS=(--pd.binpath "$dir/pd-server")
+}
+prepare_pd_binary
+
 # Start the playground once and wait for it.
 # Returns 0 when ready, 1 when the playground exited or timed out.
 start_once() {
@@ -126,6 +156,7 @@ start_once() {
     --db 1 --pd 1 --kv 1 --tiflash "$TIFLASH_COUNT" \
     --db.port 4000 \
     --db.config "$SCRIPT_DIR/tidb.toml" \
+    ${PD_ARGS[@]+"${PD_ARGS[@]}"} \
     --without-monitor \
     > "$LOG_FILE" 2>&1 &
   local pid=$!
