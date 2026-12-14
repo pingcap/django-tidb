@@ -123,17 +123,29 @@ fi
 # that is missing, so `tiup playground` fails before it starts anything.
 # Pass a PD binary with --pd.binpath, so that TiUP doesn't need that manifest:
 # the installed one (in CI, from the components cache), or else one extracted
-# from the PD archive on the mirror, which is still there. Not for nightly:
-# its PD version name isn't known without the manifest, so it keeps failing
-# until the mirror is fixed. Remove this once it is.
+# from the PD archive on the mirror, which is still there. For nightly, take
+# the version name of the nightly build from the TiDB manifest: PD's nightly
+# archive has the same name. Remove this once the mirror is fixed.
 PD_ARGS=()
 prepare_pd_binary() {
-  if [[ "$TIDB_VERSION" == nightly ]]; then
-    return 0
+  local version="$TIDB_VERSION" dir os arch
+  if [[ "$version" == nightly ]]; then
+    version="$(python3 - "$TIUP_MIRROR" <<'PY'
+import json, sys, urllib.request
+
+def fetch(path):
+    with urllib.request.urlopen(sys.argv[1] + path, timeout=30) as response:
+        return json.load(response)["signed"]
+
+tidb = fetch("/snapshot.json")["meta"]["/tidb.json"]["version"]
+print(fetch(f"/{tidb}.tidb.json")["nightly"])
+PY
+)"
   fi
-  local dir="$TIUP_HOME/components/pd/$TIDB_VERSION" os arch
-  if [[ ! -x "$dir/pd-server" ]]; then
-    dir="${RUNNER_TEMP:-/tmp}/pd-$TIDB_VERSION"
+  dir="$TIUP_HOME/components/pd/$version"
+  # An installed nightly build can be an old one with the same version name.
+  if [[ "$TIDB_VERSION" == nightly || ! -x "$dir/pd-server" ]]; then
+    dir="${RUNNER_TEMP:-/tmp}/pd-$version"
     os="$(uname -s | tr '[:upper:]' '[:lower:]')"
     case "$(uname -m)" in
       x86_64 | amd64) arch=amd64 ;;
@@ -142,8 +154,9 @@ prepare_pd_binary() {
     esac
     mkdir -p "$dir"
     curl --proto '=https' --tlsv1.2 -fsSL --retry 3 \
-      "$TIUP_MIRROR/pd-$TIDB_VERSION-$os-$arch.tar.gz" | tar -xz -C "$dir"
+      "$TIUP_MIRROR/pd-$version-$os-$arch.tar.gz" | tar -xz -C "$dir"
   fi
+  echo "Using PD $version from $dir."
   PD_ARGS=(--pd.binpath "$dir/pd-server")
 }
 prepare_pd_binary
