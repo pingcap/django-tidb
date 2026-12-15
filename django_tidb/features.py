@@ -33,7 +33,12 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         "virtual": "utf8mb4_general_ci",
     }
 
-    minimum_database_version = (5,)
+    # CI tests the TiDB releases supported under the TiDB release support
+    # policy (https://www.pingcap.com/tidb-release-support-policy/), and
+    # django-tidb supports the ones that pass. v6.5 is the oldest one. This is
+    # raised some time after the oldest one reaches EOL, not right at EOL.
+    minimum_database_version = (6, 5)
+
     # The oldest TiDB X kernel (TiDB Cloud Essential, Premium) whose features
     # match the self-managed version checks in this class, e.g. table aliases
     # in FOR UPDATE OF (https://github.com/pingcap/tidb/issues/63035).
@@ -64,18 +69,8 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     def indexes_foreign_keys(self):
         return self.connection.tidb_version >= (6, 6)
 
-    @cached_property
-    def supports_transactions(self):
-        # https://code.djangoproject.com/ticket/28263
-        return self.connection.tidb_version >= (6, 2)
-
-    @cached_property
-    def uses_savepoints(self):
-        return self.connection.tidb_version >= (6, 2)
-
-    @cached_property
-    def can_release_savepoints(self):
-        return self.connection.tidb_version >= (6, 2)
+    supports_transactions = True
+    can_release_savepoints = True
 
     @cached_property
     def django_test_skips(self):
@@ -209,38 +204,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "aggregation.tests.AggregateTestCase.test_string_agg_filter_outerref",
             },
         }
-        if self.connection.tidb_version < (5,):
-            skips.update(
-                {
-                    "tidb_before_5": {
-                        # Unsupported modify column
-                        "schema.tests.SchemaTests.test_rename",
-                        "schema.tests.SchemaTests.test_m2m_rename_field_in_target_model",
-                        "schema.tests.SchemaTests.test_alter_textual_field_keep_null_status",
-                        "schema.tests.SchemaTests.test_alter_text_field_to_time_field",
-                        "schema.tests.SchemaTests.test_alter_text_field_to_datetime_field",
-                        "schema.tests.SchemaTests.test_alter_text_field_to_date_field",
-                        "schema.tests.SchemaTests.test_alter_field_type_and_db_collation",
-                        # wrong result
-                        "expressions_window.tests.WindowFunctionTests.test_subquery_row_range_rank",
-                        "migrations.test_operations.OperationTests.test_alter_fk_non_fk",
-                        "migrations.test_operations.OperationTests"
-                        ".test_alter_field_reloads_state_on_fk_with_to_field_target_changes",
-                        "model_fields.test_integerfield.PositiveIntegerFieldTests.test_negative_values",
-                    }
-                }
-            )
-        if self.connection.tidb_version < (6, 3):
-            skips.update(
-                {
-                    "tidb_before_63": {
-                        "tidb.test_tidb_auto_random.TiDBAutoRandomMigrateTests"
-                        ".test_create_table_explicit_auto_random_field_with_shard_bits_and_range",
-                        "tidb.test_tidb_auto_random.TiDBAutoRandomMigrateTests"
-                        ".test_create_table_explicit_auto_random_field_with_range",
-                    }
-                }
-            )
         if self.connection.tidb_version < (6, 6):
             skips.update(
                 {
@@ -374,10 +337,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         return {"TRADITIONAL", "ROW", "BRIEF", "DOT", "TIDB_JSON"}
 
     @cached_property
-    def supports_json_field(self):
-        return self.connection.tidb_version >= (6, 3)
-
-    @cached_property
     def can_introspect_json_field(self):
         return self.supports_json_field and self.can_introspect_check_constraints
 
@@ -385,6 +344,5 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     def supports_index_column_ordering(self):
         return False
 
-    @cached_property
-    def supports_expression_indexes(self):
-        return self.connection.tidb_version >= (5, 1)
+    # MySQL's backend requires MySQL 8.0.13, but TiDB reports 8.0.11.
+    supports_expression_indexes = True
