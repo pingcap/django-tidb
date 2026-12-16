@@ -304,8 +304,10 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         if "ONLY_FULL_GROUP_BY" in self.connection.sql_mode:
             skips.update(
                 {
-                    "GROUP BY cannot contain nonaggregated column when "
-                    "ONLY_FULL_GROUP_BY mode is enabled on TiDB.": {
+                    # ONLY_FULL_GROUP_BY rejects ANY_VALUE() inside an
+                    # expression.
+                    # https://github.com/pingcap/tidb/issues/73986
+                    "only_full_group_by": {
                         "aggregation.tests.AggregateTestCase.test_group_by_nested_expression_with_params",
                     },
                 }
