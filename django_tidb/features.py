@@ -191,6 +191,8 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 # https://docs.pingcap.com/tidb/dev/data-type-default-values#specify-expressions-as-default-values
                 "migrations.test_operations.OperationTests.test_add_field_database_default_function",
                 "migrations.test_operations.OperationTests.test_alter_field_add_database_default_func",
+                # BLOB/TEXT/JSON column can't have a default value
+                # https://github.com/pingcap/tidb/issues/73715
                 "schema.tests.SchemaTests.test_add_text_field_with_db_default",
                 "schema.tests.SchemaTests.test_db_default_equivalent_sql_noop",
                 "schema.tests.SchemaTests.test_db_default_output_field_resolving",
