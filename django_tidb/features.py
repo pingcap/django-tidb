@@ -245,7 +245,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
             skips.update(
                 {
                     "tidb_before_66": {
-                        "fixtures_regress.tests.TestFixtures.test_loaddata_raises_error_when_fixture_has_invalid_foreign_key",
                         "migrations.test_operations.OperationTests.test_autofield__bigautofield_foreignfield_growth",
                         "migrations.test_operations.OperationTests.test_smallfield_autofield_foreignfield_growth",
                         "migrations.test_operations.OperationTests.test_smallfield_bigautofield_foreignfield_growth",
