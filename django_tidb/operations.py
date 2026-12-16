@@ -65,10 +65,3 @@ class DatabaseOperations(MysqlDatabaseOperations):
         return super().on_conflict_suffix_sql(
             fields, on_conflict, update_fields, unique_fields
         )
-
-    def regex_lookup(self, lookup_type):
-        # REGEXP BINARY doesn't work correctly in MySQL 8+ and REGEXP_LIKE
-        # doesn't exist in MySQL 5.x or in MariaDB.
-        if lookup_type == "regex":
-            return "%s REGEXP BINARY %s"
-        return "%s REGEXP %s"
