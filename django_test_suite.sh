@@ -25,7 +25,7 @@ git init -q $DJANGO_TESTS_DIR/django && git -C $DJANGO_TESTS_DIR/django fetch --
 cp tidb_settings.py $DJANGO_TESTS_DIR/django/tidb_settings.py
 cp tidb_settings.py $DJANGO_TESTS_DIR/django/tests/tidb_settings.py
 mkdir -p $DJANGO_TESTS_DIR/django/tests/tidb && cp -R ./tests/tidb/. $DJANGO_TESTS_DIR/django/tests/tidb
-mkdir -p $DJANGO_TESTS_DIR/django/tests/tidb_field_defaults && cp -R ./tests/tidb_field_defaults/. $DJANGO_TESTS_DIR/django/tests/tidb_field_defaults
+# Keep this line: the vector job in ci.yml inserts lines after lines 27 and 31.
 
 cd $DJANGO_TESTS_DIR/django && pip3 install -e . && pip3 install -r tests/requirements/py3.txt && pip3 install -r tests/requirements/mysql.txt; cd ../../
 cd $DJANGO_TESTS_DIR/django/tests
