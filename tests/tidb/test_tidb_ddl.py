@@ -95,3 +95,42 @@ class TiDBDDLTests(TransactionTestCase):
         with connection.schema_editor() as editor:
             editor.add_field(Node3, parent)
         self.assertIn("parent_id", self.get_uniques("tidb_node3"))
+
+    @isolate_apps("tidb")
+    def test_rename_field_keeps_collation_and_comment(self):
+        class Node4(models.Model):
+            title = models.CharField(
+                max_length=255,
+                db_index=True,
+                db_collation="utf8mb4_bin",
+                db_comment="Title",
+            )
+
+            class Meta:
+                app_label = "tidb"
+
+        with connection.schema_editor() as editor:
+            editor.create_model(Node4)
+
+        old_field = Node4._meta.get_field("title")
+        new_field = models.CharField(
+            max_length=255,
+            db_index=True,
+            db_collation="utf8mb4_bin",
+            db_comment="Title",
+        )
+        new_field.set_attributes_from_name("name")
+        with connection.schema_editor() as editor:
+            editor.alter_field(Node4, old_field, new_field, strict=True)
+
+        with connection.cursor() as cursor:
+            columns = {
+                column.name: column
+                for column in connection.introspection.get_table_description(
+                    cursor, "tidb_node4"
+                )
+            }
+        self.assertNotIn("title", columns)
+        self.assertEqual(columns["name"].collation, "utf8mb4_bin")
+        self.assertEqual(columns["name"].comment, "Title")
+        self.assertIn("name", self.get_indexes("tidb_node4"))

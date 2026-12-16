@@ -175,6 +175,9 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "migrations.test_operations.OperationTests.test_alter_id_pk_to_uuid_pk",
                 # TiDB doesn't allow renaming columns referenced by generated columns (same as MySQL)
                 "migrations.test_operations.OperationTests.test_invalid_generated_field_changes_on_rename_virtual",
+                # RENAME COLUMN does nothing if only the case of the name changes.
+                # https://github.com/pingcap/tidb/issues/74793
+                "migrations.test_operations.OperationTests.test_rename_field_case",
                 # Unsupported adding a stored generated column through ALTER TABLE
                 "migrations.test_operations.OperationTests.test_invalid_generated_field_changes_on_rename_stored",
                 "migrations.test_operations.OperationTests.test_add_field_after_generated_field",
