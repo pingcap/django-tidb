@@ -130,6 +130,7 @@ swappable_models
 syndication_tests
 test_client
 test_client_regress
+test_runner
 test_utils
 timezones
 transaction_hooks
