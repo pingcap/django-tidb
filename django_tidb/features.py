@@ -251,8 +251,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                         "migrations.test_operations.OperationTests.test_smallfield_bigautofield_foreignfield_growth",
                         "migrations.test_commands.MigrateTests.test_migrate_syncdb_app_label",
                         "migrations.test_commands.MigrateTests.test_migrate_syncdb_deferred_sql_executed_with_schemaeditor",
-                        "schema.tests.SchemaTests.test_rename_column_renames_deferred_sql_references",
-                        "schema.tests.SchemaTests.test_rename_table_renames_deferred_sql_references",
                         "migrations.test_commands.MigrateTests.test_migrate_syncdb_installed_truncated_db_model",
                         "migrations.test_operations.OperationTests.test_rename_model_with_self_referential_fk_collect_sql",
                     }
