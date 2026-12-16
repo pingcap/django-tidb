@@ -102,7 +102,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "backends.mysql.test_features.TestFeatures.test_supports_transactions",
                 "backends.mysql.tests.Tests.test_check_database_version_supported",
                 "backends.mysql.test_introspection.StorageEngineTests.test_get_storage_engine",
-                "check_framework.test_database.DatabaseCheckTests.test_mysql_strict_mode",
                 # Unsupported add column and foreign key in single statement
                 "indexes.tests.SchemaIndexesMySQLTests.test_no_index_for_foreignkey",
                 # TiDB does not support `JSON` format for `EXPLAIN ANALYZE`
