@@ -20,7 +20,6 @@ from django.db.backends.mysql.features import (
 
 
 class DatabaseFeatures(MysqlDatabaseFeatures):
-    supports_atomic_references_rename = False
     can_clone_databases = False
     # Unsupported add column and foreign key in single statement
     # https://github.com/pingcap/tidb/issues/45474
