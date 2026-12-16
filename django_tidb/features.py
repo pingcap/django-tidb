@@ -202,7 +202,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 # ONLY_FULL_GROUP_BY rejects ANY_VALUE() inside an expression.
                 # https://github.com/pingcap/tidb/issues/73986
                 "aggregation.tests.AggregateTestCase.test_any_value_aggregate_clause",
-                "defer.tests.DeferTests.test_only_with_select_related",
                 # This test relies on MySQL's implicit physical scan order,
                 # which is an implementation detail rather than a guaranteed feature
                 # https://gist.github.com/wd0517/17b30fed4cdffd08a23d18038cee6bc3
