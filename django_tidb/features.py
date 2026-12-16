@@ -189,12 +189,12 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "migrations.test_operations.OperationTests.test_alter_field_with_func_index",
                 # TiDB has limited support for default value expressions
                 # https://docs.pingcap.com/tidb/dev/data-type-default-values#specify-expressions-as-default-values
-                "migrations.test_operations.OperationTests.test_add_field_database_default_function",
-                "migrations.test_operations.OperationTests.test_alter_field_add_database_default_func",
                 "field_defaults.tests.DefaultTests.test_bulk_create_mixed_db_defaults_function",
                 "field_defaults.tests.DefaultTests.test_case_when_db_default_no_returning",
                 "field_defaults.tests.DefaultTests.test_case_when_db_default_returning",
                 "field_defaults.tests.DefaultTests.test_db_default_function",
+                "migrations.test_operations.OperationTests.test_add_field_database_default_function",
+                "migrations.test_operations.OperationTests.test_alter_field_add_database_default_func",
                 "schema.tests.SchemaTests.test_add_text_field_with_db_default",
                 "schema.tests.SchemaTests.test_db_default_equivalent_sql_noop",
                 "schema.tests.SchemaTests.test_db_default_output_field_resolving",
