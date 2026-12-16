@@ -366,10 +366,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         return self.connection.tidb_version >= (8, 5, 6)
 
     @cached_property
-    def supports_explain_analyze(self):
-        return True
-
-    @cached_property
     def supported_explain_formats(self):
         return {"TRADITIONAL", "ROW", "BRIEF", "DOT", "TIDB_JSON"}
 
