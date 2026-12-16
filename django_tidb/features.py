@@ -162,15 +162,8 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 # Unsupported modifying the Reorg-Data types on the primary key
                 "migrations.test_operations.OperationTests.test_alter_field_pk_fk",
                 "migrations.test_operations.OperationTests.test_alter_field_pk_fk_char_to_int",
-                "migrations.test_operations.OperationTests.test_add_constraint",
-                "migrations.test_operations.OperationTests.test_add_constraint_combinable",
-                "migrations.test_operations.OperationTests.test_add_constraint_percent_escaping",
-                "migrations.test_operations.OperationTests.test_add_or_constraint",
-                "migrations.test_operations.OperationTests.test_create_model_with_constraint",
-                "migrations.test_operations.OperationTests.test_remove_constraint",
                 "migrations.test_operations.OperationTests.test_alter_field_pk_mti_and_fk_to_base",
                 "migrations.test_operations.OperationTests.test_alter_field_pk_mti_fk",
-                "migrations.test_operations.OperationTests.test_create_model_with_boolean_expression_in_check_constraint",
                 # TiDB doesn't support drop integer primary key
                 "migrations.test_operations.OperationTests.test_alter_id_pk_to_uuid_pk",
                 # TiDB doesn't allow renaming columns referenced by generated columns (same as MySQL)
@@ -255,16 +248,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                         "schema.tests.SchemaTests.test_rename_table_renames_deferred_sql_references",
                         "migrations.test_commands.MigrateTests.test_migrate_syncdb_installed_truncated_db_model",
                         "migrations.test_operations.OperationTests.test_rename_model_with_self_referential_fk_collect_sql",
-                    }
-                }
-            )
-        if self.connection.tidb_version < (7, 2):
-            skips.update(
-                {
-                    "tidb_before_72": {
-                        # TiDB support CHECK constraint from v7.2
-                        # https://github.com/pingcap/tidb/issues/41711
-                        "migrations.test_operations.OperationTests.test_create_model_constraint_percent_escaping",
                     }
                 }
             )
