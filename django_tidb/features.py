@@ -190,7 +190,9 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "schema.tests.SchemaTests.test_add_text_field_with_db_default",
                 "schema.tests.SchemaTests.test_db_default_equivalent_sql_noop",
                 "schema.tests.SchemaTests.test_db_default_output_field_resolving",
-                # about Pessimistic/Optimistic Transaction Model
+                # TiDB doesn't lock rows for SELECT ... FOR UPDATE in autocommit mode, so
+                # NOWAIT doesn't raise an error.
+                # https://docs.pingcap.com/tidb/stable/pessimistic-transaction/
                 "select_for_update.tests.SelectForUpdateTests.test_raw_lock_not_available",
                 # https://github.com/pingcap/tidb/issues/61091
                 "model_fields.test_jsonfield.TestQuerying.test_lookups_special_chars",
