@@ -25,13 +25,6 @@ class DatabaseSchemaEditor(MysqlDatabaseSchemaEditor):
     def sql_rename_column(self):
         return "ALTER TABLE %(table)s CHANGE %(old_column)s %(new_column)s %(type)s"
 
-    def skip_default_on_alter(self, field):
-        if self._is_limited_data_type(field):
-            # TiDB doesn't support defaults for BLOB/TEXT/JSON in the
-            # ALTER COLUMN statement.
-            return True
-        return False
-
     def skip_default(self, field):
         # TiDB doesn't support defaults for BLOB/TEXT/JSON columns, neither as
         # literals nor as literal expressions such as DEFAULT ('x'), which
