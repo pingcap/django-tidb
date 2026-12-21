@@ -22,10 +22,6 @@ class DatabaseSchemaEditor(MysqlDatabaseSchemaEditor):
     sql_create_column_inline_fk = None
 
     @property
-    def sql_delete_check(self):
-        return "ALTER TABLE %(table)s DROP CHECK %(name)s"
-
-    @property
     def sql_rename_column(self):
         return "ALTER TABLE %(table)s CHANGE %(old_column)s %(new_column)s %(type)s"
 
