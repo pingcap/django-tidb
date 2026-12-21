@@ -79,3 +79,15 @@ def _require_json_null_default(sender, **kwargs):
 
 
 class_prepared.connect(_require_json_null_default)
+
+
+def _skip_unsupported_db_default_models(sender, **kwargs):
+    # field_defaults.DBDefaultsFunction uses db_default expressions that TiDB
+    # doesn't allow, such as Pi() and ExtractYear(Now()). Don't create its
+    # table. The tests that use it are skipped in
+    # DatabaseFeatures.django_test_skips.
+    if sender._meta.label == "field_defaults.DBDefaultsFunction":
+        sender._meta.managed = False
+
+
+class_prepared.connect(_skip_unsupported_db_default_models)
