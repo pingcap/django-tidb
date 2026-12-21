@@ -108,7 +108,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "queries.test_explain.ExplainTests.test_mysql_text_to_traditional",
                 # TiDB cannot guarantee to always rollback the main thread txn when deadlock occurs
                 "transactions.tests.AtomicMySQLTests.test_implicit_savepoint_rollback",
-                "filtered_relation.tests.FilteredRelationTests.test_union",
                 # [planner:3065]Expression #1 of ORDER BY clause is not in SELECT list, references column '' which is
                 # not in SELECT list; this is incompatible with
                 "ordering.tests.OrderingTests.test_orders_nulls_first_on_filtered_subquery",
