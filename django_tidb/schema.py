@@ -59,10 +59,14 @@ class DatabaseSchemaEditor(MysqlDatabaseSchemaEditor):
             # so we need to clear the cached value.
             if "unique" in field.__dict__:
                 del field.unique
-            super().add_field(model, field)
-            field._unique = True
-            if "unique" in field.__dict__:
-                del field.unique
+            try:
+                super().add_field(model, field)
+            finally:
+                # Restore the field even if adding the column fails, because
+                # the same field object stays in the model.
+                field._unique = True
+                if "unique" in field.__dict__:
+                    del field.unique
             self.execute(self._create_unique_sql(model, [field]))
         else:
             super().add_field(model, field)
