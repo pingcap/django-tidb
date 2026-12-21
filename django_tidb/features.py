@@ -45,6 +45,15 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     # https://github.com/pingcap/tidb/issues/73714
     supports_json_null_default = False
 
+    # TiDB can't reset AUTO_INCREMENT between tests. Django resets it with
+    # ALTER TABLE ... AUTO_INCREMENT = 1, which TiDB ignores with a warning
+    # (1105, "Can't reset AUTO_INCREMENT to 1 without FORCE option"): it needs
+    # the FORCE option to set a smaller value. FORCE isn't safe here, because
+    # TiDB doesn't skip existing values: if the table still has rows, the next
+    # INSERT gets a duplicate key, while MySQL moves to MAX(id) + 1.
+    # https://docs.pingcap.com/tidb/stable/auto-increment#restrictions
+    supports_sequence_reset = False
+
     @cached_property
     def supports_foreign_keys(self):
         return self.connection.tidb_version >= (6, 6)
