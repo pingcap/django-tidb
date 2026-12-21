@@ -145,7 +145,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 # https://github.com/pingcap/tidb/issues/26993
                 "db_functions.math.test_round.RoundTests.test_integer_with_negative_precision",
                 "db_functions.text.test_chr.ChrTests.test_non_ascii",
-                "db_functions.comparison.test_collate.CollateTests.test_collate_filter_ci",
                 # Unsupported modifying collation of column from 'utf8mb4_general_ci' to 'utf8mb4_bin'
                 # when index is defined on it.
                 "migrations.test_operations.OperationTests.test_alter_field_pk_fk_db_collation",
