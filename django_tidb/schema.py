@@ -21,10 +21,6 @@ class DatabaseSchemaEditor(MysqlDatabaseSchemaEditor):
     # https://github.com/pingcap/tidb/issues/45474
     sql_create_column_inline_fk = None
 
-    @property
-    def sql_rename_column(self):
-        return "ALTER TABLE %(table)s CHANGE %(old_column)s %(new_column)s %(type)s"
-
     def skip_default(self, field):
         # TiDB doesn't support defaults for BLOB/TEXT/JSON columns, neither as
         # literals nor as literal expressions such as DEFAULT ('x'), which
