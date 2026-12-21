@@ -21,17 +21,6 @@ class DatabaseSchemaEditor(MysqlDatabaseSchemaEditor):
     # https://github.com/pingcap/tidb/issues/45474
     sql_create_column_inline_fk = None
 
-    @property
-    def sql_delete_check(self):
-        return "ALTER TABLE %(table)s DROP CHECK %(name)s"
-
-    def skip_default_on_alter(self, field):
-        if self._is_limited_data_type(field):
-            # TiDB doesn't support defaults for BLOB/TEXT/JSON in the
-            # ALTER COLUMN statement.
-            return True
-        return False
-
     def skip_default(self, field):
         # TiDB doesn't support defaults for BLOB/TEXT/JSON columns, neither as
         # literals nor as literal expressions such as DEFAULT ('x'), which
@@ -66,10 +55,14 @@ class DatabaseSchemaEditor(MysqlDatabaseSchemaEditor):
             # so we need to clear the cached value.
             if "unique" in field.__dict__:
                 del field.unique
-            super().add_field(model, field)
-            field._unique = True
-            if "unique" in field.__dict__:
-                del field.unique
+            try:
+                super().add_field(model, field)
+            finally:
+                # Restore the field even if adding the column fails, because
+                # the same field object stays in the model.
+                field._unique = True
+                if "unique" in field.__dict__:
+                    del field.unique
             self.execute(self._create_unique_sql(model, [field]))
         else:
             super().add_field(model, field)
