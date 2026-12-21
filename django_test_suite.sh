@@ -30,12 +30,10 @@ mkdir -p $DJANGO_TESTS_DIR/django/tests/tidb && cp -R ./tests/tidb/. $DJANGO_TES
 cd $DJANGO_TESTS_DIR/django && pip3 install -e . && pip3 install -r tests/requirements/py3.txt && pip3 install -r tests/requirements/mysql.txt; cd ../../
 cd $DJANGO_TESTS_DIR/django/tests
 
-# DJANGO_VERSION is a branch, a tag or a full commit hash of django/django.
-# git fetch above sets it to main if it is empty, so that the latest commit of
-# Django's main branch is tested.
-# Show which Django commit is tested: DJANGO_VERSION can be a branch, such as
-# main. Keep this below line 31: the vector job in ci.yml inserts lines after
-# lines 27 and 31.
+# Show which Django commit is tested. DJANGO_VERSION is a branch, a tag or a
+# full commit hash of django/django, and git fetch above sets it to main if it
+# is empty. Keep this below line 31: the vector job in ci.yml inserts lines
+# after lines 27 and 31.
 DJANGO_COMMIT="$(git -C .. log -1 --format='%H (%cs)')"
 echo "Django $DJANGO_VERSION: $DJANGO_COMMIT"
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
