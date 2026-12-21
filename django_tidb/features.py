@@ -83,6 +83,8 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "db_functions.comparison.test_greatest.GreatestTests.test_coalesce_workaround",
                 "db_functions.comparison.test_least.LeastTests.test_coalesce_workaround",
                 # UPDATE ... ORDER BY syntax on MySQL/MariaDB does not support ordering by related fields
+                "update.tests.AdvancedTests.test_update_ordered_by_inline_m2m_annotation",
+                "update.tests.AdvancedTests.test_update_ordered_by_m2m_annotation",
                 "update.tests.AdvancedTests.test_update_ordered_by_m2m_annotation_desc",
             },
             "MySQL doesn't support functional indexes on a function that "
@@ -143,8 +145,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "schema.tests.SchemaTests.test_alter_primary_key_db_collation",
                 "schema.tests.SchemaTests.test_alter_primary_key_the_same_name",
                 "schema.tests.SchemaTests.test_autofield_to_o2o",
-                "update.tests.AdvancedTests.test_update_ordered_by_inline_m2m_annotation",
-                "update.tests.AdvancedTests.test_update_ordered_by_m2m_annotation",
                 # Result of function ROUND(x, d) is different from MySQL
                 # https://github.com/pingcap/tidb/issues/26993
                 "db_functions.math.test_round.RoundTests.test_integer_with_negative_precision",
