@@ -94,8 +94,10 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "expressions.tests.FTimeDeltaTests.test_durationfield_multiply_divide",
             },
             "tidb": {
-                # Unknown column 'annotations_publisher.id' in 'where clause'
-                # https://github.com/pingcap/tidb/issues/45181
+                # Unknown column 'annotations_publisher.id' in 'where clause': a
+                # correlated subquery in HAVING can't refer to a GROUP BY column
+                # that isn't in the SELECT list.
+                # https://github.com/pingcap/tidb/issues/4750
                 "annotations.tests.NonAggregateAnnotationTestCase.test_annotation_filter_with_subquery",
                 # Designed for MySQL only
                 "backends.mysql.test_features.TestFeatures.test_supports_transactions",
