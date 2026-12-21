@@ -108,7 +108,10 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 # TiDB does not support `JSON` format for `EXPLAIN ANALYZE`
                 "queries.test_explain.ExplainTests.test_mysql_analyze",
                 "queries.test_explain.ExplainTests.test_mysql_text_to_traditional",
-                # TiDB cannot guarantee to always rollback the main thread txn when deadlock occurs
+                # The test expects the main thread's transaction to be rolled
+                # back on a deadlock, but TiDB rolls back one of the
+                # transactions at random.
+                # https://docs.pingcap.com/tidb/stable/pessimistic-transaction/
                 "transactions.tests.AtomicMySQLTests.test_implicit_savepoint_rollback",
                 # [planner:3065]Expression #1 of ORDER BY clause is not in SELECT list, references column '' which is
                 # not in SELECT list; this is incompatible with
