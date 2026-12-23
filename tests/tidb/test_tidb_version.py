@@ -1,7 +1,7 @@
 import warnings
 from unittest import TestCase
 
-from django.db import connection
+from django.db import NotSupportedError, connection
 
 from django_tidb.base import DatabaseWrapper
 from django_tidb.version import is_tidb_x_version, parse_tidb_version
@@ -107,3 +107,12 @@ class DatabaseWrapperVersionTests(TestCase):
                 with warnings.catch_warnings():
                     warnings.simplefilter("error")
                     wrapper.check_database_version_supported()
+
+    def test_minimum_version(self):
+        self.make_wrapper("8.0.11-TiDB-v6.5.0").check_database_version_supported()
+
+        with self.assertRaises(NotSupportedError) as cm:
+            self.make_wrapper("8.0.11-TiDB-v6.4.0").check_database_version_supported()
+        self.assertEqual(
+            str(cm.exception), "TiDB 6.5 or later is required (found 6.4.0)."
+        )
