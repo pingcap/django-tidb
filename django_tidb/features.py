@@ -118,6 +118,7 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "indexes.tests.SchemaIndexesMySQLTests.test_no_index_for_foreignkey",
                 # TiDB does not support `JSON` format for `EXPLAIN ANALYZE`
                 "queries.test_explain.ExplainTests.test_mysql_analyze",
+                # django-tidb maps the TEXT format to TiDB's ROW format, not TRADITIONAL
                 "queries.test_explain.ExplainTests.test_mysql_text_to_traditional",
                 # The test expects the main thread's transaction to be rolled
                 # back on a deadlock, but TiDB rolls back one of the
@@ -129,53 +130,48 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "ordering.tests.OrderingTests.test_orders_nulls_first_on_filtered_subquery",
                 # Unsupported modify column: this column has primary key flag
                 "schema.tests.SchemaTests.test_alter_auto_field_to_char_field",
-                "schema.tests.SchemaTests.test_alter_implicit_id_to_explicit",
-                # Unsupported modify column: can't remove auto_increment without @@tidb_allow_remove_auto_inc enabled
                 "schema.tests.SchemaTests.test_alter_auto_field_to_integer_field",
-                # Found wrong number (0) of check constraints for schema_author.height
-                "schema.tests.SchemaTests.test_alter_field_default_dropped",
-                # Unsupported modify column: can't set auto_increment
-                "schema.tests.SchemaTests.test_alter_int_pk_to_autofield_pk",
-                "schema.tests.SchemaTests.test_alter_int_pk_to_bigautofield_pk",
-                # Unsupported drop primary key when the table's pkIsHandle is true
-                "schema.tests.SchemaTests.test_alter_int_pk_to_int_unique",
-                # Unsupported drop integer primary key
-                "schema.tests.SchemaTests.test_alter_not_unique_field_to_primary_key",
-                # Unsupported modify column: can't set auto_increment
-                "schema.tests.SchemaTests.test_alter_smallint_pk_to_smallautofield_pk",
-                # Unsupported modify column: this column has primary key flag
-                "schema.tests.SchemaTests.test_char_field_pk_to_auto_field",
-                # Unsupported modify charset from utf8mb4 to utf8
-                "schema.tests.SchemaTests.test_ci_cs_db_collation",
-                # Unsupported drop integer primary key
-                "schema.tests.SchemaTests.test_primary_key",
-                "schema.tests.SchemaTests.test_add_auto_field",
                 "schema.tests.SchemaTests.test_alter_autofield_pk_to_smallautofield_pk",
-                "schema.tests.SchemaTests.test_alter_primary_key_db_collation",
+                "schema.tests.SchemaTests.test_alter_implicit_id_to_explicit",
                 "schema.tests.SchemaTests.test_alter_primary_key_the_same_name",
                 "schema.tests.SchemaTests.test_autofield_to_o2o",
-                # Result of function ROUND(x, d) is different from MySQL
-                # https://github.com/pingcap/tidb/issues/26993
-                "db_functions.math.test_round.RoundTests.test_integer_with_negative_precision",
-                "db_functions.text.test_chr.ChrTests.test_non_ascii",
-                # Unsupported modifying collation of column from 'utf8mb4_general_ci' to 'utf8mb4_bin'
-                # when index is defined on it.
-                "migrations.test_operations.OperationTests.test_alter_field_pk_fk_db_collation",
+                "schema.tests.SchemaTests.test_char_field_pk_to_auto_field",
                 "migrations.test_executor.ExecutorTests.test_alter_id_type_with_fk",
-                "migrations.test_operations.OperationTests.test_alter_field_pk",
-                "migrations.test_operations.OperationTests.test_alter_field_reloads_state_on_fk_target_changes",
-                "migrations.test_operations.OperationTests.test_rename_field_reloads_state_on_fk_target_changes",
-                # Unsupported drop primary key when the table is using clustered index
-                "migrations.test_operations.OperationTests.test_composite_pk_operations",
-                # 'Adding generated stored column through ALTER TABLE' is not supported for generated columns
-                "migrations.test_operations.OperationTests.test_generated_field_changes_output_field",
-                # Unsupported modifying the Reorg-Data types on the primary key
                 "migrations.test_operations.OperationTests.test_alter_field_pk_fk",
                 "migrations.test_operations.OperationTests.test_alter_field_pk_fk_char_to_int",
                 "migrations.test_operations.OperationTests.test_alter_field_pk_mti_and_fk_to_base",
                 "migrations.test_operations.OperationTests.test_alter_field_pk_mti_fk",
-                # TiDB doesn't support drop integer primary key
+                "migrations.test_operations.OperationTests.test_alter_field_reloads_state_on_fk_target_changes",
+                "migrations.test_operations.OperationTests.test_rename_field_reloads_state_on_fk_target_changes",
+                # Unsupported modify column: can't set auto_increment
+                "schema.tests.SchemaTests.test_alter_int_pk_to_autofield_pk",
+                "schema.tests.SchemaTests.test_alter_int_pk_to_bigautofield_pk",
+                "schema.tests.SchemaTests.test_alter_smallint_pk_to_smallautofield_pk",
+                "migrations.test_operations.OperationTests.test_alter_field_pk",
+                # Unsupported drop primary key when the table is using clustered index
+                "schema.tests.SchemaTests.test_add_auto_field",
+                "schema.tests.SchemaTests.test_alter_int_pk_to_int_unique",
+                "migrations.test_operations.OperationTests.test_composite_pk_operations",
+                # Unsupported drop integer primary key
+                "schema.tests.SchemaTests.test_alter_not_unique_field_to_primary_key",
+                "schema.tests.SchemaTests.test_primary_key",
                 "migrations.test_operations.OperationTests.test_alter_id_pk_to_uuid_pk",
+                # Unsupported modifying collation of column from 'utf8mb4_general_ci' to 'utf8mb4_bin'
+                # when index is defined on it.
+                "schema.tests.SchemaTests.test_alter_primary_key_db_collation",
+                "migrations.test_operations.OperationTests.test_alter_field_pk_fk_db_collation",
+                # Found wrong number (0) of check constraints for schema_author.height
+                "schema.tests.SchemaTests.test_alter_field_default_dropped",
+                # Unsupported collation when new collation is enabled: 'latin1_general_cs'
+                "schema.tests.SchemaTests.test_ci_cs_db_collation",
+                # Result of function ROUND(x, d) is different from MySQL
+                # https://github.com/pingcap/tidb/issues/26993
+                "db_functions.math.test_round.RoundTests.test_integer_with_negative_precision",
+                # Chr() uses CHAR(... USING utf8mb4), which takes the code point as
+                # bytes, because TiDB doesn't support CHAR(... USING utf16).
+                "db_functions.text.test_chr.ChrTests.test_non_ascii",
+                # 'Adding generated stored column through ALTER TABLE' is not supported for generated columns
+                "migrations.test_operations.OperationTests.test_generated_field_changes_output_field",
                 # TiDB doesn't allow renaming columns referenced by generated columns (same as MySQL)
                 "migrations.test_operations.OperationTests.test_invalid_generated_field_changes_on_rename_virtual",
                 # RENAME COLUMN does nothing if only the case of the name changes.
