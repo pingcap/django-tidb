@@ -77,7 +77,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     def indexes_foreign_keys(self):
         return self.connection.tidb_version >= (6, 6)
 
-    supports_transactions = True
     can_release_savepoints = True
 
     @cached_property
@@ -106,7 +105,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 # https://github.com/pingcap/tidb/issues/4750
                 "annotations.tests.NonAggregateAnnotationTestCase.test_annotation_filter_with_subquery",
                 # Designed for MySQL only
-                "backends.mysql.test_features.TestFeatures.test_supports_transactions",
                 "backends.mysql.tests.Tests.test_check_database_version_supported",
                 "backends.mysql.test_introspection.StorageEngineTests.test_get_storage_engine",
                 # Unsupported add column and foreign key in single statement
@@ -337,6 +335,3 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     @cached_property
     def supports_index_column_ordering(self):
         return False
-
-    # MySQL's backend requires MySQL 8.0.13, but TiDB reports 8.0.11.
-    supports_expression_indexes = True
