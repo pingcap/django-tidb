@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - main
+      - stable/5.2.x
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -14,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4.9.1
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           # Keep in sync with the newest version in the tests matrix.
           python-version: '3.13'
@@ -40,38 +41,27 @@ jobs:
           - '3.11'
           - '3.12'
           - '3.13'
-        django-version:
-          - '5.2.9'
+        # The latest patch release of each TiDB LTS series.
+        # TiDB < 6.2.0 is not tested: it does not support savepoints, and
+        # Django >= 4.2 (`debug_transaction`) makes all `assertNumQueries`
+        # fail on such databases.
+        # https://github.com/django/django/commit/798e38c2b9c46ab72e2ee8c33dc822f01b194b1e
         tidb-version:
-          - 'v8.5.4'
+          - 'v8.5.8'
           - 'v8.1.2'
-          - 'v7.5.7'
+          - 'v7.5.8'
           - 'v7.1.6'
-          - 'v6.5.9'
-          - 'v5.4.3'
-        exclude:
-          # Django introduced the `debug_transaction` feature in version 4.2.x,
-          # but it does not consider databases that do not support savepoints(TiDB < 6.2.0),
-          # as a result, all `assertNumQueries` in test cases failed.
-          # https://github.com/django/django/commit/798e38c2b9c46ab72e2ee8c33dc822f01b194b1e
-          - django-version: '5.2.9'
-            tidb-version: 'v5.4.3'
+          - 'v6.5.12'
 
-    name: py${{ matrix.python-version }}_tidb${{ matrix.tidb-version }}_django${{ matrix.django-version }}
+    name: py${{ matrix.python-version }}_tidb${{ matrix.tidb-version }}_django5.2
     runs-on: ubuntu-latest
-
-    services:
-      tidb:
-        image: wangdi4zm/tind:${{ matrix.tidb-version }}-standalone
-        ports:
-          - 4000:4000
 
     steps:
       - name: Checkout
-        uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4.9.1
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -82,10 +72,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libmemcached-dev zlib1g-dev
 
+      - name: Setup TiDB
+        uses: ./.github/actions/setup-tidb
+        with:
+          tidb-version: ${{ matrix.tidb-version }}
+
+      # Dependabot keeps the Django version at the latest patch release.
+      - name: Read the Django version
+        id: django
+        run: echo "version=$(sed -n 's/^django==//p' .github/django/requirements.txt)" >> "$GITHUB_OUTPUT"
+
       - name: Run tests
         run: tox
         env:
-          DJANGO_VERSION: ${{ matrix.django-version }}
+          DJANGO_VERSION: ${{ steps.django.outputs.version }}
 
   vector-tests:
     strategy:
@@ -93,22 +93,15 @@ jobs:
       matrix:
         python-version:
           - '3.13'
-        django-version:
-          - '5.2.9'
 
-    name: vector-py${{ matrix.python-version }}_django${{ matrix.django-version }}
+    name: vector-py${{ matrix.python-version }}_django5.2
     runs-on: ubuntu-latest
-    services:
-      tidb:
-        image: wangdi4zm/tind:v8.5.1-with-tiflash
-        ports:
-          - 4000:4000
     steps:
       - name: Checkout
-        uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4.9.1
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -119,15 +112,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libmemcached-dev zlib1g-dev
 
+      - name: Setup TiDB with TiFlash
+        uses: ./.github/actions/setup-tidb
+        with:
+          tidb-version: v8.5.8
+          tiflash: 1
+
       - name: Hack for vector tests
         run: |
-          sed '27a cp -rT ./tests/tidb_vector $DJANGO_TESTS_DIR/django/tests/tidb_vector' -i django_test_suite.sh
+          sed '27a mkdir -p $DJANGO_TESTS_DIR/django/tests/tidb_vector && cp -R ./tests/tidb_vector/. $DJANGO_TESTS_DIR/django/tests/tidb_vector' -i django_test_suite.sh
           sed '31a pip install numpy~=1.0' -i django_test_suite.sh
           cat django_test_suite.sh
           echo -n "tidb_vector" > django_test_apps.txt
           cat django_test_apps.txt
 
+      # Dependabot keeps the Django version at the latest patch release.
+      - name: Read the Django version
+        id: django
+        run: echo "version=$(sed -n 's/^django==//p' .github/django/requirements.txt)" >> "$GITHUB_OUTPUT"
+
       - name: Run tests
         run: tox
         env:
-          DJANGO_VERSION: ${{ matrix.django-version }}
+          DJANGO_VERSION: ${{ steps.django.outputs.version }}
