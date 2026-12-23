@@ -20,7 +20,6 @@ from django.db.backends.mysql.features import (
 
 
 class DatabaseFeatures(MysqlDatabaseFeatures):
-    supports_atomic_references_rename = False
     can_clone_databases = False
     # Unsupported add column and foreign key in single statement
     # https://github.com/pingcap/tidb/issues/45474
@@ -51,6 +50,15 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
     # https://github.com/pingcap/tidb/issues/73714
     supports_json_null_default = False
 
+    # TiDB can't reset AUTO_INCREMENT between tests. Django resets it with
+    # ALTER TABLE ... AUTO_INCREMENT = 1, which TiDB ignores with a warning
+    # (1105, "Can't reset AUTO_INCREMENT to 1 without FORCE option"): it needs
+    # the FORCE option to set a smaller value. FORCE isn't safe here, because
+    # TiDB doesn't skip existing values: if the table still has rows, the next
+    # INSERT gets a duplicate key, while MySQL moves to MAX(id) + 1.
+    # https://docs.pingcap.com/tidb/stable/auto-increment#restrictions
+    supports_sequence_reset = False
+
     @cached_property
     def supports_foreign_keys(self):
         return self.connection.tidb_version >= (6, 6)
@@ -79,6 +87,8 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "db_functions.comparison.test_greatest.GreatestTests.test_coalesce_workaround",
                 "db_functions.comparison.test_least.LeastTests.test_coalesce_workaround",
                 # UPDATE ... ORDER BY syntax on MySQL/MariaDB does not support ordering by related fields
+                "update.tests.AdvancedTests.test_update_ordered_by_inline_m2m_annotation",
+                "update.tests.AdvancedTests.test_update_ordered_by_m2m_annotation",
                 "update.tests.AdvancedTests.test_update_ordered_by_m2m_annotation_desc",
             },
             "MySQL doesn't support functional indexes on a function that "
@@ -90,86 +100,78 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "expressions.tests.FTimeDeltaTests.test_durationfield_multiply_divide",
             },
             "tidb": {
-                # Unknown column 'annotations_publisher.id' in 'where clause'
-                # https://github.com/pingcap/tidb/issues/45181
+                # Unknown column 'annotations_publisher.id' in 'where clause': a
+                # correlated subquery in HAVING can't refer to a GROUP BY column
+                # that isn't in the SELECT list.
+                # https://github.com/pingcap/tidb/issues/4750
                 "annotations.tests.NonAggregateAnnotationTestCase.test_annotation_filter_with_subquery",
                 # Designed for MySQL only
                 "backends.mysql.test_features.TestFeatures.test_supports_transactions",
                 "backends.mysql.tests.Tests.test_check_database_version_supported",
                 "backends.mysql.test_introspection.StorageEngineTests.test_get_storage_engine",
-                "check_framework.test_database.DatabaseCheckTests.test_mysql_strict_mode",
                 # Unsupported add column and foreign key in single statement
                 "indexes.tests.SchemaIndexesMySQLTests.test_no_index_for_foreignkey",
                 # TiDB does not support `JSON` format for `EXPLAIN ANALYZE`
                 "queries.test_explain.ExplainTests.test_mysql_analyze",
+                # django-tidb maps the TEXT format to TiDB's ROW format, not TRADITIONAL
                 "queries.test_explain.ExplainTests.test_mysql_text_to_traditional",
-                # TiDB cannot guarantee to always rollback the main thread txn when deadlock occurs
+                # The test expects the main thread's transaction to be rolled
+                # back on a deadlock, but TiDB rolls back one of the
+                # transactions at random.
+                # https://docs.pingcap.com/tidb/stable/pessimistic-transaction/
                 "transactions.tests.AtomicMySQLTests.test_implicit_savepoint_rollback",
-                "filtered_relation.tests.FilteredRelationTests.test_union",
                 # [planner:3065]Expression #1 of ORDER BY clause is not in SELECT list, references column '' which is
                 # not in SELECT list; this is incompatible with
                 "ordering.tests.OrderingTests.test_orders_nulls_first_on_filtered_subquery",
                 # Unsupported modify column: this column has primary key flag
                 "schema.tests.SchemaTests.test_alter_auto_field_to_char_field",
-                "schema.tests.SchemaTests.test_alter_implicit_id_to_explicit",
-                # Unsupported modify column: can't remove auto_increment without @@tidb_allow_remove_auto_inc enabled
                 "schema.tests.SchemaTests.test_alter_auto_field_to_integer_field",
-                # Found wrong number (0) of check constraints for schema_author.height
-                "schema.tests.SchemaTests.test_alter_field_default_dropped",
+                "schema.tests.SchemaTests.test_alter_autofield_pk_to_smallautofield_pk",
+                "schema.tests.SchemaTests.test_alter_implicit_id_to_explicit",
+                "schema.tests.SchemaTests.test_alter_primary_key_the_same_name",
+                "schema.tests.SchemaTests.test_autofield_to_o2o",
+                "schema.tests.SchemaTests.test_char_field_pk_to_auto_field",
+                "migrations.test_executor.ExecutorTests.test_alter_id_type_with_fk",
+                "migrations.test_operations.OperationTests.test_alter_field_pk_fk",
+                "migrations.test_operations.OperationTests.test_alter_field_pk_fk_char_to_int",
+                "migrations.test_operations.OperationTests.test_alter_field_pk_mti_and_fk_to_base",
+                "migrations.test_operations.OperationTests.test_alter_field_pk_mti_fk",
+                "migrations.test_operations.OperationTests.test_alter_field_reloads_state_on_fk_target_changes",
+                "migrations.test_operations.OperationTests.test_rename_field_reloads_state_on_fk_target_changes",
                 # Unsupported modify column: can't set auto_increment
                 "schema.tests.SchemaTests.test_alter_int_pk_to_autofield_pk",
                 "schema.tests.SchemaTests.test_alter_int_pk_to_bigautofield_pk",
-                # Unsupported drop primary key when the table's pkIsHandle is true
+                "schema.tests.SchemaTests.test_alter_smallint_pk_to_smallautofield_pk",
+                "migrations.test_operations.OperationTests.test_alter_field_pk",
+                # Unsupported drop primary key when the table is using clustered index
+                "schema.tests.SchemaTests.test_add_auto_field",
                 "schema.tests.SchemaTests.test_alter_int_pk_to_int_unique",
+                "migrations.test_operations.OperationTests.test_composite_pk_operations",
                 # Unsupported drop integer primary key
                 "schema.tests.SchemaTests.test_alter_not_unique_field_to_primary_key",
-                # Unsupported modify column: can't set auto_increment
-                "schema.tests.SchemaTests.test_alter_smallint_pk_to_smallautofield_pk",
-                # Unsupported modify column: this column has primary key flag
-                "schema.tests.SchemaTests.test_char_field_pk_to_auto_field",
-                # Unsupported modify charset from utf8mb4 to utf8
-                "schema.tests.SchemaTests.test_ci_cs_db_collation",
-                # Unsupported drop integer primary key
                 "schema.tests.SchemaTests.test_primary_key",
-                "schema.tests.SchemaTests.test_add_auto_field",
-                "schema.tests.SchemaTests.test_alter_autofield_pk_to_smallautofield_pk",
+                "migrations.test_operations.OperationTests.test_alter_id_pk_to_uuid_pk",
+                # Unsupported modifying collation of column from 'utf8mb4_general_ci' to 'utf8mb4_bin'
+                # when index is defined on it.
                 "schema.tests.SchemaTests.test_alter_primary_key_db_collation",
-                "schema.tests.SchemaTests.test_alter_primary_key_the_same_name",
-                "schema.tests.SchemaTests.test_autofield_to_o2o",
-                "update.tests.AdvancedTests.test_update_ordered_by_inline_m2m_annotation",
-                "update.tests.AdvancedTests.test_update_ordered_by_m2m_annotation",
+                "migrations.test_operations.OperationTests.test_alter_field_pk_fk_db_collation",
+                # Found wrong number (0) of check constraints for schema_author.height
+                "schema.tests.SchemaTests.test_alter_field_default_dropped",
+                # Unsupported collation when new collation is enabled: 'latin1_general_cs'
+                "schema.tests.SchemaTests.test_ci_cs_db_collation",
                 # Result of function ROUND(x, d) is different from MySQL
                 # https://github.com/pingcap/tidb/issues/26993
                 "db_functions.math.test_round.RoundTests.test_integer_with_negative_precision",
+                # Chr() uses CHAR(... USING utf8mb4), which takes the code point as
+                # bytes, because TiDB doesn't support CHAR(... USING utf16).
                 "db_functions.text.test_chr.ChrTests.test_non_ascii",
-                "db_functions.comparison.test_collate.CollateTests.test_collate_filter_ci",
-                # Unsupported modifying collation of column from 'utf8mb4_general_ci' to 'utf8mb4_bin'
-                # when index is defined on it.
-                "migrations.test_operations.OperationTests.test_alter_field_pk_fk_db_collation",
-                "migrations.test_executor.ExecutorTests.test_alter_id_type_with_fk",
-                "migrations.test_operations.OperationTests.test_alter_field_pk",
-                "migrations.test_operations.OperationTests.test_alter_field_reloads_state_on_fk_target_changes",
-                "migrations.test_operations.OperationTests.test_rename_field_reloads_state_on_fk_target_changes",
-                # Unsupported drop primary key when the table is using clustered index
-                "migrations.test_operations.OperationTests.test_composite_pk_operations",
                 # 'Adding generated stored column through ALTER TABLE' is not supported for generated columns
                 "migrations.test_operations.OperationTests.test_generated_field_changes_output_field",
-                # Unsupported modifying the Reorg-Data types on the primary key
-                "migrations.test_operations.OperationTests.test_alter_field_pk_fk",
-                "migrations.test_operations.OperationTests.test_alter_field_pk_fk_char_to_int",
-                "migrations.test_operations.OperationTests.test_add_constraint",
-                "migrations.test_operations.OperationTests.test_add_constraint_combinable",
-                "migrations.test_operations.OperationTests.test_add_constraint_percent_escaping",
-                "migrations.test_operations.OperationTests.test_add_or_constraint",
-                "migrations.test_operations.OperationTests.test_create_model_with_constraint",
-                "migrations.test_operations.OperationTests.test_remove_constraint",
-                "migrations.test_operations.OperationTests.test_alter_field_pk_mti_and_fk_to_base",
-                "migrations.test_operations.OperationTests.test_alter_field_pk_mti_fk",
-                "migrations.test_operations.OperationTests.test_create_model_with_boolean_expression_in_check_constraint",
-                # TiDB doesn't support drop integer primary key
-                "migrations.test_operations.OperationTests.test_alter_id_pk_to_uuid_pk",
                 # TiDB doesn't allow renaming columns referenced by generated columns (same as MySQL)
                 "migrations.test_operations.OperationTests.test_invalid_generated_field_changes_on_rename_virtual",
+                # RENAME COLUMN does nothing if only the case of the name changes.
+                # https://github.com/pingcap/tidb/issues/74793
+                "migrations.test_operations.OperationTests.test_rename_field_case",
                 # Unsupported adding a stored generated column through ALTER TABLE
                 "migrations.test_operations.OperationTests.test_invalid_generated_field_changes_on_rename_stored",
                 "migrations.test_operations.OperationTests.test_add_field_after_generated_field",
@@ -184,12 +186,20 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 "migrations.test_operations.OperationTests.test_alter_field_with_func_index",
                 # TiDB has limited support for default value expressions
                 # https://docs.pingcap.com/tidb/dev/data-type-default-values#specify-expressions-as-default-values
+                "field_defaults.tests.DefaultTests.test_bulk_create_mixed_db_defaults_function",
+                "field_defaults.tests.DefaultTests.test_case_when_db_default_no_returning",
+                "field_defaults.tests.DefaultTests.test_case_when_db_default_returning",
+                "field_defaults.tests.DefaultTests.test_db_default_function",
                 "migrations.test_operations.OperationTests.test_add_field_database_default_function",
                 "migrations.test_operations.OperationTests.test_alter_field_add_database_default_func",
+                # BLOB/TEXT/JSON column can't have a default value
+                # https://github.com/pingcap/tidb/issues/73715
                 "schema.tests.SchemaTests.test_add_text_field_with_db_default",
                 "schema.tests.SchemaTests.test_db_default_equivalent_sql_noop",
                 "schema.tests.SchemaTests.test_db_default_output_field_resolving",
-                # about Pessimistic/Optimistic Transaction Model
+                # TiDB doesn't lock rows for SELECT ... FOR UPDATE in autocommit mode, so
+                # NOWAIT doesn't raise an error.
+                # https://docs.pingcap.com/tidb/stable/pessimistic-transaction/
                 "select_for_update.tests.SelectForUpdateTests.test_raw_lock_not_available",
                 # https://github.com/pingcap/tidb/issues/61091
                 "model_fields.test_jsonfield.TestQuerying.test_lookups_special_chars",
@@ -197,7 +207,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
                 # ONLY_FULL_GROUP_BY rejects ANY_VALUE() inside an expression.
                 # https://github.com/pingcap/tidb/issues/73986
                 "aggregation.tests.AggregateTestCase.test_any_value_aggregate_clause",
-                "defer.tests.DeferTests.test_only_with_select_related",
                 # This test relies on MySQL's implicit physical scan order,
                 # which is an implementation detail rather than a guaranteed feature
                 # https://gist.github.com/wd0517/17b30fed4cdffd08a23d18038cee6bc3
@@ -208,26 +217,13 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
             skips.update(
                 {
                     "tidb_before_66": {
-                        "fixtures_regress.tests.TestFixtures.test_loaddata_raises_error_when_fixture_has_invalid_foreign_key",
                         "migrations.test_operations.OperationTests.test_autofield__bigautofield_foreignfield_growth",
                         "migrations.test_operations.OperationTests.test_smallfield_autofield_foreignfield_growth",
                         "migrations.test_operations.OperationTests.test_smallfield_bigautofield_foreignfield_growth",
                         "migrations.test_commands.MigrateTests.test_migrate_syncdb_app_label",
                         "migrations.test_commands.MigrateTests.test_migrate_syncdb_deferred_sql_executed_with_schemaeditor",
-                        "schema.tests.SchemaTests.test_rename_column_renames_deferred_sql_references",
-                        "schema.tests.SchemaTests.test_rename_table_renames_deferred_sql_references",
                         "migrations.test_commands.MigrateTests.test_migrate_syncdb_installed_truncated_db_model",
                         "migrations.test_operations.OperationTests.test_rename_model_with_self_referential_fk_collect_sql",
-                    }
-                }
-            )
-        if self.connection.tidb_version < (7, 2):
-            skips.update(
-                {
-                    "tidb_before_72": {
-                        # TiDB support CHECK constraint from v7.2
-                        # https://github.com/pingcap/tidb/issues/41711
-                        "migrations.test_operations.OperationTests.test_create_model_constraint_percent_escaping",
                     }
                 }
             )
@@ -267,8 +263,10 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         if "ONLY_FULL_GROUP_BY" in self.connection.sql_mode:
             skips.update(
                 {
-                    "GROUP BY cannot contain nonaggregated column when "
-                    "ONLY_FULL_GROUP_BY mode is enabled on TiDB.": {
+                    # ONLY_FULL_GROUP_BY rejects ANY_VALUE() inside an
+                    # expression.
+                    # https://github.com/pingcap/tidb/issues/73986
+                    "only_full_group_by": {
                         "aggregation.tests.AggregateTestCase.test_group_by_nested_expression_with_params",
                     },
                 }
@@ -327,10 +325,6 @@ class DatabaseFeatures(MysqlDatabaseFeatures):
         # FOR UPDATE OF accepts table aliases since TiDB v8.5.6.
         # https://github.com/pingcap/tidb/issues/63035
         return self.connection.tidb_version >= (8, 5, 6)
-
-    @cached_property
-    def supports_explain_analyze(self):
-        return True
 
     @cached_property
     def supported_explain_formats(self):

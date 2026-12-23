@@ -11,7 +11,9 @@ on:
     paths:
       - '.github/workflows/tidb-nightly.yml'
       - '.github/actions/setup-tidb/**'
-      - '.github/django/requirements.txt'
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -34,6 +36,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -47,12 +51,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libmemcached-dev zlib1g-dev
 
-      # A Django release rather than Django's main branch, so that a failure
-      # here comes from TiDB. Dependabot keeps it at the latest patch release.
-      - name: Read the Django version
-        id: django
-        run: echo "version=$(sed -n 's/^django==//p' .github/django/requirements.txt)" >> "$GITHUB_OUTPUT"
-
       - name: Setup TiDB
         uses: ./.github/actions/setup-tidb
         with:
@@ -61,7 +59,11 @@ jobs:
       - name: Run tests
         run: tox
         env:
-          DJANGO_VERSION: ${{ steps.django.outputs.version }}
+          # Django's main branch, like ci.yml: the skips in features.py on main
+          # are for Django's main branch, not for a Django release. Compare a
+          # failure here with the TiDB v8.5.8 jobs in ci.yml to tell whether it
+          # comes from TiDB or from Django.
+          DJANGO_VERSION: main
           # Run every test app even if one fails, to see all failures on
           # nightly in one run.
           DJANGO_TEST_FAIL_FAST: '0'
