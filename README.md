@@ -262,10 +262,10 @@ Test.objects.alias(distance=CosineDistance('embedding', [3, 1, 2])).filter(dista
 
 ## Test
 
-Create your virtualenv with:
+The tests and lint use [uv](https://docs.astral.sh/uv/). Create your virtualenv with:
 
 ```bash
-$ python -m venv .venv
+$ uv venv
 $ source .venv/bin/activate
 ```
 
@@ -313,6 +313,16 @@ On a `stable/X.Y.x` branch, the default is the Django release in `.github/django
 
 ```bash
 $ DJANGO_TEST_APPS="basic delete" bash django_test_suite.sh
+```
+
+### Lint
+
+The versions of the lint tools are in the `lint` dependency group in `pyproject.toml`, and Dependabot updates them:
+
+```bash
+$ uv pip install --group lint
+$ flake8 --max-line-length 130 django_tidb tests *py
+$ black --diff --check django_tidb tests *py
 ```
 
 ## Migrate from previous versions

@@ -20,14 +20,14 @@ export PYTHONUNBUFFERED=1
 export DJANGO_TESTS_DIR="django_tests_dir"
 mkdir -p $DJANGO_TESTS_DIR
 
-pip3 install -e .
+uv pip install -e .
 git init -q $DJANGO_TESTS_DIR/django && git -C $DJANGO_TESTS_DIR/django fetch --depth 1 https://github.com/django/django.git "${DJANGO_VERSION:=main}" && git -C $DJANGO_TESTS_DIR/django checkout -q FETCH_HEAD
 cp tidb_settings.py $DJANGO_TESTS_DIR/django/tidb_settings.py
 cp tidb_settings.py $DJANGO_TESTS_DIR/django/tests/tidb_settings.py
 mkdir -p $DJANGO_TESTS_DIR/django/tests/tidb && cp -R ./tests/tidb/. $DJANGO_TESTS_DIR/django/tests/tidb
 # Keep this line: the vector job in ci.yml inserts lines after lines 27 and 31.
 
-cd $DJANGO_TESTS_DIR/django && pip3 install -e . && pip3 install -r tests/requirements/py3.txt && pip3 install -r tests/requirements/mysql.txt; cd ../../
+cd $DJANGO_TESTS_DIR/django && uv pip install -e . -r tests/requirements/py3.txt -r tests/requirements/mysql.txt; cd ../../
 cd $DJANGO_TESTS_DIR/django/tests
 
 # Show which Django commit is tested. DJANGO_VERSION is a branch, a tag or a
