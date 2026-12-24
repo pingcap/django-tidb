@@ -313,6 +313,7 @@ class TiDBAutoRandomMigrateTests(TransactionTestCase):
                 checks.Error(
                     "BigAutoRandomField 'range' attribute must be an integer between 32 and 64.",
                     obj=id,
+                    id="django_tidb.E004",
                 )
             ],
         )
@@ -330,6 +331,7 @@ class TiDBAutoRandomMigrateTests(TransactionTestCase):
                 checks.Error(
                     "BigAutoRandomField must define a 'range' attribute.",
                     obj=id,
+                    id="django_tidb.E003",
                 )
             ],
         )
@@ -349,6 +351,7 @@ class TiDBAutoRandomMigrateTests(TransactionTestCase):
                 checks.Error(
                     "BigAutoRandomField 'shard_bits' attribute must be an integer between 1 and 15.",
                     obj=id,
+                    id="django_tidb.E002",
                 )
             ],
         )
@@ -366,6 +369,7 @@ class TiDBAutoRandomMigrateTests(TransactionTestCase):
                 checks.Error(
                     "BigAutoRandomField must define a 'shard_bits' attribute.",
                     obj=id,
+                    id="django_tidb.E001",
                 )
             ],
         )
@@ -378,13 +382,15 @@ class TiDBAutoRandomMigrateTests(TransactionTestCase):
             (
                 "shard_bits",
                 "BigAutoRandomField 'shard_bits' attribute must be an integer between 1 and 15.",
+                "django_tidb.E002",
             ),
             (
                 "range",
                 "BigAutoRandomField 'range' attribute must be an integer between 32 and 64.",
+                "django_tidb.E004",
             ),
         ]
-        for i, (attr, message) in enumerate(tests):
+        for i, (attr, message, check_id) in enumerate(tests):
             for j, value in enumerate([5.5, 40.5, True, "5", "40"]):
                 with self.subTest(attr=attr, value=value):
                     model = type(
@@ -397,7 +403,9 @@ class TiDBAutoRandomMigrateTests(TransactionTestCase):
                         },
                     )
                     id = model._meta.get_field("id")
-                    self.assertEqual(id.check(), [checks.Error(message, obj=id)])
+                    self.assertEqual(
+                        id.check(), [checks.Error(message, obj=id, id=check_id)]
+                    )
 
     @isolate_apps("tidb")
     def test_create_table_explicit_auto_random_field_with_non_integer_values_in_ddl(
@@ -446,6 +454,7 @@ class TiDBAutoRandomMigrateTests(TransactionTestCase):
                 checks.Error(
                     "BigAutoRandomField 'shard_bits' attribute must be an integer between 1 and 15.",
                     obj=id,
+                    id="django_tidb.E002",
                 )
             ],
         )
