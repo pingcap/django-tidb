@@ -189,6 +189,26 @@ class TTLCheckTests(TransactionTestCase):
 
         self.assertEqual(self.check_ids(Event), [])
 
+    def test_parent_referenced_by_foreign_key(self):
+        class Base(models.Model):
+            class Meta:
+                app_label = "tidb"
+
+        class Event(Base):
+            created = models.DateTimeField()
+
+            class Meta:
+                app_label = "tidb"
+                constraints = [ttl()]
+
+        class Comment(models.Model):
+            base = models.ForeignKey(Base, models.CASCADE)
+
+            class Meta:
+                app_label = "tidb"
+
+        self.assertEqual(self.check_ids(Event), [])
+
 
 class TTLMigrationTests(TransactionTestCase):
     available_apps = ["tidb"]
@@ -296,6 +316,27 @@ class TTLMigrationTests(TransactionTestCase):
         self.assertEqual(self.get_ttl(), ("created", "90 DAY", "OFF"))
         reverse()
         self.assertIsNone(self.get_ttl())
+
+    def test_create_and_change_in_one_migration(self):
+        for after, expected in (
+            (None, None),
+            (ttl(days=30), ("created", "30 DAY", "ON")),
+        ):
+            with self.subTest(after=after):
+                migration = migrations.Migration("ttl", "tidb")
+                migration.operations = [
+                    *self.make_operations(ProjectState(), self.state(ttl())),
+                    migrations.RemoveConstraint("event", "event_ttl"),
+                ]
+                if after:
+                    migration.operations.append(
+                        migrations.AddConstraint("event", after)
+                    )
+                with connection.schema_editor() as editor:
+                    migration.apply(ProjectState(), editor)
+                self.assertEqual(self.get_ttl(), expected)
+                with connection.cursor() as cursor:
+                    cursor.execute("DROP TABLE %s" % self.table)
 
     def test_no_change(self):
         self.assertEqual(self.make_operations(self.state(ttl()), self.state(ttl())), [])
