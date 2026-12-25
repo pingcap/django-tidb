@@ -38,6 +38,11 @@ class TTL(BaseConstraint):
     doesn't store the name. Other databases ignore the TTL.
     """
 
+    sql_set_ttl = (
+        "ALTER TABLE %(table)s TTL = %(column)s + INTERVAL %(interval)s "
+        "TTL_ENABLE = '%(enable)s'"
+    )
+
     def __init__(self, *, field, expire_after, name, enabled=True):
         if not isinstance(field, str):
             raise ValueError("TTL.field must be the name of one field.")
@@ -75,8 +80,7 @@ class TTL(BaseConstraint):
         else:
             interval = "%d SECOND" % seconds
         return Statement(
-            "ALTER TABLE %(table)s TTL = %(column)s + INTERVAL %(interval)s "
-            "TTL_ENABLE = '%(enable)s'",
+            self.sql_set_ttl,
             table=Table(table, schema_editor.quote_name),
             column=Columns(table, [column], schema_editor.quote_name),
             interval=interval,
@@ -86,9 +90,16 @@ class TTL(BaseConstraint):
     def remove_sql(self, model, schema_editor):
         if not self._is_tidb(schema_editor.connection):
             return None
+        # If the table is created in the same migration, the TTL isn't set yet.
+        # Drop the deferred statement, or it would set the TTL after all.
+        table = model._meta.db_table
+        for sql in schema_editor.deferred_sql:
+            if self._is_ttl_statement(sql) and sql.references_table(table):
+                schema_editor.deferred_sql.remove(sql)
+                return None
         return Statement(
             "ALTER TABLE %(table)s REMOVE TTL",
-            table=Table(model._meta.db_table, schema_editor.quote_name),
+            table=Table(table, schema_editor.quote_name),
         )
 
     def validate(self, model, instance, exclude=None, using=None):
@@ -137,10 +148,13 @@ class TTL(BaseConstraint):
         # TiDB raises error 8152 for a table that a foreign key refers to.
         if not connection.features.supports_foreign_keys:
             return []
-        # Hidden relations include the tables of ManyToManyFields.
+        # Hidden relations include the tables of ManyToManyFields. Relations to
+        # a parent model refer to the table of the parent, not to this one.
         references = sorted(
             "%s.%s" % (relation.related_model._meta.label, relation.field.name)
-            for relation in model._meta.get_fields(include_hidden=True)
+            for relation in model._meta.get_fields(
+                include_parents=False, include_hidden=True
+            )
             if relation.auto_created
             and not relation.concrete
             and getattr(relation.field, "db_constraint", False)
@@ -157,6 +171,9 @@ class TTL(BaseConstraint):
                 id="django_tidb.E008",
             )
         ]
+
+    def _is_ttl_statement(self, sql):
+        return isinstance(sql, Statement) and sql.template == self.sql_set_ttl
 
     @staticmethod
     def _is_tidb(connection):
