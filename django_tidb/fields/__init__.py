@@ -35,6 +35,7 @@ class BigAutoRandomField(BigAutoField):
                 checks.Error(
                     "BigAutoRandomField must define a 'shard_bits' attribute.",
                     obj=self,
+                    id="django_tidb.E001",
                 )
             ]
         if (
@@ -46,6 +47,7 @@ class BigAutoRandomField(BigAutoField):
                 checks.Error(
                     "BigAutoRandomField 'shard_bits' attribute must be an integer between 1 and 15.",
                     obj=self,
+                    id="django_tidb.E002",
                 )
             ]
         return []
@@ -56,6 +58,7 @@ class BigAutoRandomField(BigAutoField):
                 checks.Error(
                     "BigAutoRandomField must define a 'range' attribute.",
                     obj=self,
+                    id="django_tidb.E003",
                 )
             ]
         if (
@@ -67,6 +70,7 @@ class BigAutoRandomField(BigAutoField):
                 checks.Error(
                     "BigAutoRandomField 'range' attribute must be an integer between 32 and 64.",
                     obj=self,
+                    id="django_tidb.E004",
                 )
             ]
         return []

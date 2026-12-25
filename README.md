@@ -77,6 +77,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 - [Connecting over TLS](#connecting-over-tls)
 - [AUTO_RANDOM](#using-auto_random)
 - [AUTO_ID_CACHE](#using-auto_id_cache)
+- [TTL](#using-ttl)
 - [Vector (Beta)](#vector-beta)
 
 ### Connecting over TLS
@@ -174,6 +175,49 @@ But there are some limitations:
 - `tidb_auto_id_cache` only affects the `AUTO_INCREMENT` column.
 - `tidb_auto_id_cache` must be an integer, such as `1`, not a string such as `"1"`. Django records the value in migration files as written, so if a migration file has it as a string, change it to an integer there too.
 
+### Using `TTL`
+
+[TTL (time to live)](https://docs.pingcap.com/tidb/stable/time-to-live) lets TiDB delete old rows of a table automatically. To set it, add a `TTL` to `Meta.constraints` of the model:
+
+```python
+from datetime import timedelta
+
+from django.db import models
+from django_tidb.constraints import TTL
+
+class Event(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            TTL(
+                field="created_at",
+                expire_after=timedelta(days=90),
+                name="event_ttl",
+            ),
+        ]
+```
+
+- `field`: the name of one `DateTimeField` or `DateField`. Rows where it is `NULL` don't expire.
+- `expire_after`: a `timedelta` of whole seconds. A row expires this long after the value of `field`. Use `timedelta(0)` if the field holds the time when the row expires.
+- `name`: required by Django. TiDB doesn't store it.
+- `enabled`: set it to `False` to keep the TTL but stop deleting rows. The default is `True`.
+
+To add, change or remove the TTL of an existing table, edit the model and run `makemigrations` and `migrate`.
+
+> **Warning**
+>
+> Adding a TTL to an existing table makes the rows that are already older than `expire_after` expire at once, and reversing the migration doesn't bring them back. To check which rows are affected first, add the TTL with `enabled=False` and change it to `True` in a later migration.
+
+Before you use TTL, note the following:
+
+- TiDB compares the values with the current time in its global time zone. Django stores datetimes in UTC when `USE_TZ = True`, so `SELECT @@global.time_zone, @@global.system_time_zone` must also show UTC. Otherwise, rows are deleted too early or too late. For example, they are deleted 9 hours too early if TiDB uses `Asia/Tokyo`.
+- TiDB deletes the rows in the background, some time after they expire. Until then, queries still return them.
+- TiDB deletes the rows itself, so Django doesn't send signals such as `post_delete` and doesn't apply `on_delete`.
+- A table that a foreign key refers to can't have a TTL, including one with a `ManyToManyField` or a foreign key to itself. `manage.py check` and `manage.py migrate` report this as `django_tidb.E008`.
+- Changing the TTL removes it and adds it again, so a `TTL_JOB_INTERVAL` that you set with SQL goes back to its default.
+- Other databases ignore the TTL.
+
 ### Vector (Beta)
 
 TiDB supports the vector data type on TiDB Cloud, and on TiDB Self-Managed from v8.4.0 (experimental). See [Vector Search Overview](https://docs.pingcap.com/tidb/stable/vector-search-overview/).
@@ -240,6 +284,19 @@ Get instances with vector field and calculate distance to a given vector, and fi
 ```python
 Test.objects.alias(distance=CosineDistance('embedding', [3, 1, 2])).filter(distance__lt=5)
 ```
+
+## System checks
+
+`manage.py check` reports these errors of django-tidb, in addition to [the ones of Django](https://docs.djangoproject.com/en/dev/ref/checks/). To silence one, add its ID to [`SILENCED_SYSTEM_CHECKS`](https://docs.djangoproject.com/en/dev/ref/settings/#silenced-system-checks).
+
+- `django_tidb.E001`: `BigAutoRandomField` must define a `shard_bits` attribute.
+- `django_tidb.E002`: `BigAutoRandomField` `shard_bits` attribute must be an integer between 1 and 15.
+- `django_tidb.E003`: `BigAutoRandomField` must define a `range` attribute.
+- `django_tidb.E004`: `BigAutoRandomField` `range` attribute must be an integer between 32 and 64.
+- `django_tidb.E005`: Vector dimensions must be in the range [1, 16000].
+- `django_tidb.E006`: The `field` of a `TTL` isn't a date or datetime column.
+- `django_tidb.E007`: A table can have only one TTL.
+- `django_tidb.E008`: TiDB doesn't support TTL on a table that a foreign key refers to.
 
 ## Supported versions
 
