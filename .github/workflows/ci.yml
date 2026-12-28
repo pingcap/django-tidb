@@ -16,6 +16,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  LANG: en_US.utf-8
+
 jobs:
   lint:
     name: lint
@@ -28,20 +31,20 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           # Keep in sync with the newest version in the tests matrix.
           python-version: '3.15'
+          activate-environment: true
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install tox
+        run: uv pip install --group lint
 
       - name: Run lint
         run: |
-           tox -e lint
+          flake8 --max-line-length 130 django_tidb tests *py
+          black --diff --check django_tidb tests *py
 
   tests:
     # Scheduled runs only in the main repository, not in forks.
@@ -103,15 +106,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
+          activate-environment: true
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install tox tox-gh-actions
           sudo apt-get update
           sudo apt-get install -y libmemcached-dev zlib1g-dev
 
@@ -121,7 +123,7 @@ jobs:
           tidb-version: ${{ matrix.tidb-version }}
 
       - name: Run tests
-        run: tox
+        run: python run_testing_worker.py
         env:
           DJANGO_VERSION: ${{ matrix.django-version }}
           DJANGO_TEST_SHARD: ${{ matrix.shard }}/${{ matrix.shard-count }}
@@ -145,15 +147,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
+          activate-environment: true
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install tox tox-gh-actions
           sudo apt-get update
           sudo apt-get install -y libmemcached-dev zlib1g-dev
 
@@ -166,12 +167,12 @@ jobs:
       - name: Hack for vector tests
         run: |
           sed '27a mkdir -p $DJANGO_TESTS_DIR/django/tests/tidb_vector && cp -R ./tests/tidb_vector/. $DJANGO_TESTS_DIR/django/tests/tidb_vector' -i django_test_suite.sh
-          sed '31a pip install numpy~=2.0' -i django_test_suite.sh
+          sed '31a uv pip install numpy~=2.0' -i django_test_suite.sh
           cat django_test_suite.sh
           echo -n "tidb_vector" > django_test_apps.txt
           cat django_test_apps.txt
 
       - name: Run tests
-        run: tox
+        run: python run_testing_worker.py
         env:
           DJANGO_VERSION: ${{ matrix.django-version }}
