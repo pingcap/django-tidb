@@ -241,6 +241,16 @@ Get instances with vector field and calculate distance to a given vector, and fi
 Test.objects.alias(distance=CosineDistance('embedding', [3, 1, 2])).filter(distance__lt=5)
 ```
 
+## System checks
+
+`manage.py check` reports these errors of django-tidb, in addition to [the ones of Django](https://docs.djangoproject.com/en/dev/ref/checks/). To silence one, add its ID to [`SILENCED_SYSTEM_CHECKS`](https://docs.djangoproject.com/en/dev/ref/settings/#silenced-system-checks).
+
+- `django_tidb.E001`: `BigAutoRandomField` must define a `shard_bits` attribute.
+- `django_tidb.E002`: `BigAutoRandomField` `shard_bits` attribute must be an integer between 1 and 15.
+- `django_tidb.E003`: `BigAutoRandomField` must define a `range` attribute.
+- `django_tidb.E004`: `BigAutoRandomField` `range` attribute must be an integer between 32 and 64.
+- `django_tidb.E005`: Vector dimensions must be in the range [1, 16000].
+
 ## Supported versions
 
 - TiDB 6.5 and newer. CI tests the TiDB releases supported under the

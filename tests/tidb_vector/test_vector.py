@@ -1,15 +1,41 @@
 import numpy as np
 from math import sqrt
+from django.core import checks
+from django.db import models
 from django.db.utils import OperationalError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
+from django.test.utils import isolate_apps
 from django_tidb.fields.vector import (
     CosineDistance,
     L1Distance,
     L2Distance,
     NegativeInnerProduct,
+    VectorField,
 )
 
 from .models import Document, DocumentExplicitDimension, DocumentWithAnnIndex
+
+
+class VectorFieldCheckTests(SimpleTestCase):
+    @isolate_apps("tidb_vector")
+    def test_invalid_dimensions(self):
+        class InvalidDimensions(models.Model):
+            embedding = VectorField(dimensions=16001)
+
+            class Meta:
+                app_label = "tidb_vector"
+
+        field = InvalidDimensions._meta.get_field("embedding")
+        self.assertEqual(
+            field.check(),
+            [
+                checks.Error(
+                    "Vector dimensions must be in the range [1, 16000]",
+                    obj=field,
+                    id="django_tidb.E005",
+                )
+            ],
+        )
 
 
 class TiDBVectorFieldTests(TestCase):

@@ -128,6 +128,7 @@ class VectorField(Field):
                 checks.Error(
                     f"Vector dimensions must be in the range [{MIN_DIM_LENGTH}, {MAX_DIM_LENGTH}]",
                     obj=self,
+                    id="django_tidb.E005",
                 )
             ]
         return []
